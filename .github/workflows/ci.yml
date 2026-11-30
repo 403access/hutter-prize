@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  webapp:
+    name: Webapp — build & tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install root workspaces
+        run: npm ci
+
+      - name: Build webapp
+        run: npm run build:webapp
+
+      - name: Unit & component tests
+        run: npm run test:webapp
+
+      - name: Build marketing site
+        run: npm run build:marketing
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: npm run test:e2e:webapp
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/webapp/playwright-report/
+          retention-days: 7
+
+  website:
+    name: Docusaurus — build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install webapp (for the embedded explorer)
+        run: npm ci
+
+      - name: Build webapp
+        run: npm run build:webapp
+
+      - name: Install Docusaurus
+        run: npm ci
+        working-directory: apps/website
+
+      - name: Build Docusaurus site
+        run: npm run build
+        working-directory: apps/website
