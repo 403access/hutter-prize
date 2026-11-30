@@ -7,7 +7,7 @@
 //! reliable matches are trusted.
 
 /// Number of prediction sources.
-pub const MODEL_COUNT: usize = 9;
+pub const MODEL_COUNT: usize = 13;
 
 /// Number of match-length states.
 pub const MATCH_STATES: usize = 8;
@@ -28,8 +28,8 @@ impl Mixer {
     pub fn new() -> Self {
         let mut weights = vec![[256; MODEL_COUNT]; PREFIXES * MATCH_STATES];
         for set in &mut weights {
-            set[7] = 0;
-            set[8] = 0;
+            set[11] = 0;
+            set[12] = 0;
         }
         Self { weights }
     }
@@ -118,20 +118,22 @@ mod tests {
     fn match_states_have_independent_weights() {
         let mut mixer = Mixer::new();
         let mut predictions = [2048; MODEL_COUNT];
-        predictions[8] = 4000;
+        predictions[12] = 4000;
         for _ in 0..500 {
             let mixed = mixer.predict(3, 7, &predictions);
             mixer.update(3, 7, &predictions, 1, mixed);
         }
-        assert!(mixer.weights(3, 7)[8] > mixer.weights(3, 0)[8]);
-        assert!(mixer.weights(3, 0)[8] == 0);
+        assert!(mixer.weights(3, 7)[12] > mixer.weights(3, 0)[12]);
+        assert!(mixer.weights(3, 0)[12] == 0);
     }
 
     #[test]
     fn is_deterministic() {
         let mut a = Mixer::new();
         let mut b = Mixer::new();
-        let predictions = [1000, 2000, 3000, 2048, 1500, 2500, 3500, 500, 2048];
+        let predictions = [
+            1000, 2000, 3000, 2048, 1500, 2500, 3500, 500, 2048, 2048, 2048, 2048, 2048,
+        ];
         for index in 0..100 {
             let pa = a.predict(7, 3, &predictions);
             let pb = b.predict(7, 3, &predictions);

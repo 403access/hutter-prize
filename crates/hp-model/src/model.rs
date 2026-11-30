@@ -62,7 +62,7 @@ impl Predictor {
         let size = 1usize << bits;
         Self {
             config,
-            tables: vec![vec![2048; size]; 6],
+            tables: vec![vec![2048; size]; 10],
             mask: size - 1,
             history: 0,
             context: 0,
@@ -99,7 +99,8 @@ impl Predictor {
     #[must_use]
     pub fn predict(&self, c0: u16) -> u32 {
         let predictions = self.predictions(c0);
-        let mixed = self.mixer.predict(c0, self.matcher.state(), &predictions);
+        let state = self.matcher.state();
+        let mixed = self.mixer.predict(c0, state, &predictions);
         self.sse.predict(mixed, c0, self.history as u8)
     }
 
@@ -148,17 +149,17 @@ impl Predictor {
 
     fn predictions(&self, c0: u16) -> [u32; MODEL_COUNT] {
         let mut predictions = [2048_u32; MODEL_COUNT];
-        for (model, prediction) in predictions.iter_mut().take(6).enumerate() {
+        for (model, prediction) in predictions.iter_mut().take(10).enumerate() {
             let index = self.index(model, c0);
             *prediction = u32::from(self.tables[model][index]);
         }
-        predictions[6] = self.sequence.predict(c0);
-        predictions[7] = self
+        predictions[10] = self.sequence.predict(c0);
+        predictions[11] = self
             .graph
             .as_ref()
             .and_then(|graph| graph.predict(self.context, c0))
             .unwrap_or(2048);
-        predictions[8] = self.matcher.predict_bit(c0);
+        predictions[12] = self.matcher.predict_bit(c0);
         predictions
     }
 
@@ -176,6 +177,10 @@ fn index_for(history: u64, word_hash: u32, mask: usize, model: usize, c0: u16) -
         3 => ((history & 0x00ff_ffff) << 8 | c0) ^ 0x5899_65cc_7537_4cc3,
         4 => ((history & 0xffff_ffff) << 8 | c0) ^ 0x1d8e_4e27_c47d_124f,
         5 => (u64::from(word_hash) << 8 | c0) ^ 0xeb44_acca_b455_d165,
+        6 => ((history & 0x0000_00ff_ffff_ffff) << 8 | c0) ^ 0x3c79_ac49_2ba7_b653,
+        7 => ((history & 0x0000_ffff_ffff_ffff) << 8 | c0) ^ 0x7feb_352d_5cd1_9c4b,
+        8 => ((history & 0x00ff_ffff_ffff_ffff) << 8 | c0) ^ 0x2545_f491_4f6c_dd1d,
+        9 => (((history >> 8) & 0xffff_ffff) << 8 | c0) ^ 0x9e37_79b9_7f4a_7c15,
         _ => c0,
     };
     (mix(hash) as usize) & mask
@@ -192,7 +197,7 @@ fn mix(mut value: u64) -> u64 {
 fn update_probability(probability: &mut u16, bit: u8) {
     let target = if bit & 1 == 0 { 0_i32 } else { 4096_i32 };
     let current = i32::from(*probability);
-    let updated = (current + ((target - current) >> 5)).clamp(1, 4095);
+    let updated = (current + ((target - current) >> 2)).clamp(1, 4095);
     *probability = updated as u16;
 }
 
