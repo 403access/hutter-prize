@@ -1,12 +1,21 @@
-//! Secondary symbol estimation (SSE/APM) stage.
+//! Secondary symbol estimation (SSE/APM) stages.
 //!
-//! The mixer output is refined through an interpolated probability table keyed
-//! by the current bit prefix and the previous byte. Encoder and decoder update
-//! the same table after every bit.
+//! A mixed probability is refined through an interpolated probability table.
+//! Stage 1 is keyed by the bit prefix and previous byte; stage 2 is keyed by
+//! the bit prefix and match state so it can calibrate short/long matches
+//! differently. Encoder and decoder update the same tables after every bit.
 
 const BINS: usize = 33;
 const PREFIXES: usize = 256;
-const CONTEXTS: usize = PREFIXES * 256;
+const BYTE_CONTEXTS: usize = PREFIXES * 256;
+/// Number of match-state contexts for the second stage.
+pub const MATCH_CONTEXTS: usize = PREFIXES * 256 * 8;
+
+/// Context index for the match-state stage.
+#[must_use]
+pub fn match_context_index(state: u8, c0: u16, last_byte: u8) -> usize {
+    ((state.min(7) as usize) * 256 + usize::from(last_byte)) * PREFIXES + (c0 as usize).min(255)
+}
 
 /// Adaptive probability map.
 #[derive(Debug, Clone)]
@@ -15,31 +24,47 @@ pub struct Sse {
 }
 
 impl Sse {
-    /// Creates an SSE map initialized to the identity mapping.
+    /// Creates the byte-context stage.
     #[must_use]
     pub fn new() -> Self {
-        let mut row = [0_u16; BINS];
-        for (index, value) in row.iter_mut().enumerate() {
-            *value = ((index * 4096) / (BINS - 1)).clamp(1, 4095) as u16;
-        }
+        Self::with_contexts(BYTE_CONTEXTS)
+    }
+
+    /// Creates a stage with an explicit number of contexts.
+    #[must_use]
+    pub fn with_contexts(contexts: usize) -> Self {
         Self {
-            table: vec![row; CONTEXTS],
+            table: vec![identity_row(); contexts.max(1)],
         }
     }
 
     /// Resets the map to the identity mapping.
     pub fn reset(&mut self) {
-        let mut row = [0_u16; BINS];
-        for (index, value) in row.iter_mut().enumerate() {
-            *value = ((index * 4096) / (BINS - 1)).clamp(1, 4095) as u16;
-        }
-        self.table.fill(row);
+        self.table.fill(identity_row());
     }
 
-    /// Refines a mixed probability (1..4095).
+    /// Refines a mixed probability (1..4095) using the byte context.
     #[must_use]
     pub fn predict(&self, mixed: u32, c0: u16, last_byte: u8) -> u32 {
-        let context = context_index(c0, last_byte);
+        self.predict_context(
+            mixed,
+            usize::from(last_byte) * PREFIXES + usize::from(c0).min(255),
+        )
+    }
+
+    /// Updates the byte-context stage.
+    pub fn update(&mut self, mixed: u32, bit: u8, c0: u16, last_byte: u8) {
+        self.update_context(
+            mixed,
+            bit,
+            usize::from(last_byte) * PREFIXES + usize::from(c0).min(255),
+        );
+    }
+
+    /// Refines a probability with an explicit context index.
+    #[must_use]
+    pub fn predict_context(&self, mixed: u32, context: usize) -> u32 {
+        let context = context.min(self.table.len() - 1);
         let probability = mixed.clamp(1, 4095) as usize;
         let bin = (probability >> 7).min(BINS - 2);
         let fraction = probability & 127;
@@ -48,9 +73,9 @@ impl Sse {
         ((low * (128 - fraction as u32) + high * fraction as u32) >> 7).clamp(1, 4095)
     }
 
-    /// Updates both neighbouring bins after observing a bit.
-    pub fn update(&mut self, mixed: u32, bit: u8, c0: u16, last_byte: u8) {
-        let context = context_index(c0, last_byte);
+    /// Updates a probability with an explicit context index.
+    pub fn update_context(&mut self, mixed: u32, bit: u8, context: usize) {
+        let context = context.min(self.table.len() - 1);
         let probability = mixed.clamp(1, 4095) as usize;
         let bin = (probability >> 7).min(BINS - 2);
         let target = if bit & 1 == 0 { 0_i32 } else { 4096_i32 };
@@ -65,8 +90,12 @@ impl Default for Sse {
     }
 }
 
-fn context_index(c0: u16, last_byte: u8) -> usize {
-    usize::from(last_byte) * PREFIXES + usize::from(c0).min(PREFIXES - 1)
+fn identity_row() -> [u16; BINS] {
+    let mut row = [0_u16; BINS];
+    for (index, value) in row.iter_mut().enumerate() {
+        *value = ((index * 4096) / (BINS - 1)).clamp(1, 4095) as u16;
+    }
+    row
 }
 
 fn update_value(value: u16, target: i32) -> u16 {
@@ -94,6 +123,17 @@ mod tests {
             sse.update(2048, 1, 5, b'x');
         }
         assert!(sse.predict(2048, 5, b'x') > 3000);
+    }
+
+    #[test]
+    fn match_state_stage_is_independent() {
+        let mut sse = Sse::with_contexts(MATCH_CONTEXTS);
+        let context = match_context_index(7, 3, b'x');
+        for _ in 0..500 {
+            sse.update_context(2048, 1, context);
+        }
+        assert!(sse.predict_context(2048, context) > 3000);
+        assert_eq!(sse.predict_context(2048, 0), 2048);
     }
 
     #[test]

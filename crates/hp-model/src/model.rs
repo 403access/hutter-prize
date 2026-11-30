@@ -7,7 +7,7 @@ use crate::graph::GraphPrior;
 use crate::matcher::MatchModel;
 use crate::mixer::{MODEL_COUNT, Mixer};
 use crate::sequence::OnlineSequenceModel;
-use crate::sse::Sse;
+use crate::sse::{MATCH_CONTEXTS, Sse, match_context_index};
 
 /// Predictor configuration.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -43,6 +43,7 @@ pub struct Predictor {
     matcher: MatchModel,
     mixer: Mixer,
     sse: Sse,
+    sse2: Sse,
     graph: Option<GraphPrior>,
 }
 
@@ -71,6 +72,7 @@ impl Predictor {
             matcher: MatchModel::new((bits + 2).clamp(12, 24)),
             mixer: Mixer::new(),
             sse: Sse::new(),
+            sse2: Sse::with_contexts(MATCH_CONTEXTS),
             graph,
         }
     }
@@ -93,6 +95,7 @@ impl Predictor {
         self.matcher.reset();
         self.mixer = Mixer::new();
         self.sse.reset();
+        self.sse2.reset();
     }
 
     /// Predicts the probability of the next bit (1..4095).
@@ -101,7 +104,9 @@ impl Predictor {
         let predictions = self.predictions(c0);
         let state = self.matcher.state();
         let mixed = self.mixer.predict(c0, state, &predictions);
-        self.sse.predict(mixed, c0, self.history as u8)
+        let first = self.sse.predict(mixed, c0, self.history as u8);
+        self.sse2
+            .predict_context(first, match_context_index(state, c0, self.history as u8))
     }
 
     /// Updates every model after observing a bit.
@@ -109,7 +114,13 @@ impl Predictor {
         let predictions = self.predictions(c0);
         let state = self.matcher.state();
         let mixed = self.mixer.predict(c0, state, &predictions);
+        let first = self.sse.predict(mixed, c0, self.history as u8);
         self.sse.update(mixed, bit, c0, self.history as u8);
+        self.sse2.update_context(
+            first,
+            bit,
+            match_context_index(state, c0, self.history as u8),
+        );
         self.mixer.update(c0, state, &predictions, bit, mixed);
 
         for (model, table) in self.tables.iter_mut().enumerate() {
