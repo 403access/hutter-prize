@@ -1,10 +1,10 @@
 //! `hp-dsl` — pattern and program synthesis.
 //!
-//! Owns the regular-pattern miner (task 02-01), the bounded DSL bytecode VM
-//! (02-02) and the cost model that only emits a generator when it beats a
-//! direct encoding (02-03).
-//!
-//! The crate is a placeholder in milestone M0.
+//! Milestone M2 starts with the bounded bytecode VM.
+
+pub mod vm;
+
+pub use vm::{MAX_OUTPUT, OP_RAW, OP_REPEAT, OP_SERIES, Op, Program};
 
 /// Canonical crate identifier.
 pub const CRATE_NAME: &str = "hp-dsl";

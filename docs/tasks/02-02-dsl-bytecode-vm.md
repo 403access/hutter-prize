@@ -1,6 +1,6 @@
 # Task 02-02 — DSL bytecode VM
 
-- **Topic:** 02-dsl-synthesizer · **Phase:** 2 · **Status:** planned
+- **Topic:** 02-dsl-synthesizer · **Phase:** 2 · **Status:** done
 - **Depends on:** 00-03 · **Enables:** 02-03, 04-02
 
 ## Objective
