@@ -1,11 +1,14 @@
 //! `hp-cli` — single entry point for the Hutter Prize pipeline.
 //!
-//! Milestone M0 only needs a wired-up binary that proves the native
-//! workspace builds reproducibly and can report deterministic telemetry.
-//! The real `compress` / `decompress` / `verify` / `bench` commands arrive in
-//! tasks 06-01 and 06-02.
+//! Commands: `compress`, `decompress`, `verify`, `bench`, `analyze`, `fuzz`,
+//! `selftest`, `version`, `modules`, `help`.
 
 use std::fmt::Write as _;
+
+use hp_core::{HpError, Result};
+use hp_pipeline::PipelineConfig;
+
+pub mod commands;
 
 /// Canonical crate identifier.
 pub const CRATE_NAME: &str = "hp-cli";
@@ -14,7 +17,7 @@ pub const CRATE_NAME: &str = "hp-cli";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Every native module linked into the CLI, with its role.
-pub const MODULES: [(&str, &str, &str); 5] = [
+pub const MODULES: [(&str, &str, &str); 7] = [
     (
         hp_core::CRATE_NAME,
         hp_core::VERSION,
@@ -35,6 +38,16 @@ pub const MODULES: [(&str, &str, &str); 5] = [
         hp_model::VERSION,
         "mixer & entropy coder",
     ),
+    (
+        hp_pipeline::CRATE_NAME,
+        hp_pipeline::VERSION,
+        "archive pipeline & decoder",
+    ),
+    (
+        hp_qa::CRATE_NAME,
+        hp_qa::VERSION,
+        "verification & budget gates",
+    ),
     (CRATE_NAME, VERSION, "command-line operations"),
 ];
 
@@ -53,20 +66,71 @@ pub fn help_text() -> String {
     writeln!(out, "hp-cli {VERSION} — Hutter Prize pipeline").unwrap();
     writeln!(out).unwrap();
     writeln!(out, "USAGE:").unwrap();
-    writeln!(out, "    hp-cli <COMMAND>").unwrap();
+    writeln!(out, "    hp-cli <COMMAND> [OPTIONS]").unwrap();
     writeln!(out).unwrap();
     writeln!(out, "COMMANDS:").unwrap();
-    writeln!(out, "    version      Print the CLI and toolchain version").unwrap();
-    writeln!(out, "    modules      List linked pipeline modules").unwrap();
-    writeln!(out, "    selftest     Run the deterministic M0 self-test").unwrap();
-    writeln!(out, "    help         Show this help").unwrap();
-    writeln!(out).unwrap();
-    writeln!(out, "PLANNED:").unwrap();
+    writeln!(out, "    compress     Compress a file into archive.hp").unwrap();
+    writeln!(out, "    decompress   Reconstruct a file from archive.hp").unwrap();
+    writeln!(out, "    verify       Bit-exact round-trip check (SHA-256)").unwrap();
     writeln!(
         out,
-        "    compress, decompress, verify, bench  (tasks 06-01 / 06-02)"
+        "    bench        Time compression/decompression and report ratios"
     )
     .unwrap();
+    writeln!(out, "    analyze      Show XML/wikitext/SPO statistics").unwrap();
+    writeln!(
+        out,
+        "    fuzz         Deterministic malformed-input robustness run"
+    )
+    .unwrap();
+    writeln!(out, "    selftest     Deterministic M0/M1 self-test").unwrap();
+    writeln!(out, "    version      Print the CLI and toolchain version").unwrap();
+    writeln!(out, "    modules      List linked pipeline modules").unwrap();
+    writeln!(out, "    help         Show this help").unwrap();
+    writeln!(out).unwrap();
+    writeln!(out, "COMPRESS OPTIONS:").unwrap();
+    writeln!(out, "    --in <path>            Input file (required)").unwrap();
+    writeln!(out, "    --out <path>           Archive output (required)").unwrap();
+    writeln!(out, "    --mode auto|raw|structured").unwrap();
+    writeln!(
+        out,
+        "    --bits <10..24>        Model table size (default 20)"
+    )
+    .unwrap();
+    writeln!(
+        out,
+        "    --no-dsl --no-graph --no-canonical --no-try-both --no-verify"
+    )
+    .unwrap();
+    writeln!(
+        out,
+        "    --json <path>          Write machine-readable stats"
+    )
+    .unwrap();
+    writeln!(out).unwrap();
+    writeln!(out, "OTHER OPTIONS:").unwrap();
+    writeln!(out, "    --archive <path>       Archive for verify").unwrap();
+    writeln!(
+        out,
+        "    --max-bytes <n>        Benchmark/read only the first n bytes"
+    )
+    .unwrap();
+    writeln!(
+        out,
+        "    --repeats <n>          Benchmark repetitions (default 1)"
+    )
+    .unwrap();
+    writeln!(
+        out,
+        "    --iterations <n>       Fuzz iterations (default 50)"
+    )
+    .unwrap();
+    writeln!(
+        out,
+        "    --max-len <n>          Fuzz maximum input length (default 1024)"
+    )
+    .unwrap();
+    writeln!(out, "    --seed <n>             Fuzz seed").unwrap();
     out
 }
 
@@ -81,16 +145,12 @@ pub fn version_text() -> String {
 pub fn modules_text() -> String {
     let mut out = String::new();
     for (name, version, role) in MODULES {
-        writeln!(out, "{name:<10} {version:<8} {role}").unwrap();
+        writeln!(out, "{name:<14} {version:<8} {role}").unwrap();
     }
     out
 }
 
-/// Runs the deterministic self-test and returns its FNV-1a digest.
-///
-/// The workload allocates a fixed buffer, fills it with a fixed LCG stream and
-/// hashes it. It is intentionally allocation- and CPU-shaped so the telemetry
-/// harness can observe peak RSS and CPU time without needing a corpus.
+/// Runs the deterministic buffer self-test and returns its FNV-1a digest.
 #[must_use]
 pub fn selftest_digest() -> u64 {
     let mut bytes = vec![0u8; SELFTEST_BYTES];
@@ -102,6 +162,30 @@ pub fn selftest_digest() -> u64 {
         *byte = ((state >> 33) as u8) ^ (index as u8);
     }
     fnv1a64(&bytes)
+}
+
+/// Runs a full pipeline round-trip on a deterministic XML sample.
+///
+/// # Errors
+///
+/// Returns an error when the pipeline self-check fails.
+pub fn pipeline_selftest() -> Result<()> {
+    let input = br#"<?xml version="1.0"?>
+<mediawiki><page><title>Self Test</title><revision><text>{{Infobox test|ok=yes}}
+== Heading ==
+* Item 1
+* Item 2
+* Item 3
+</text></revision></page></mediawiki>"#;
+    let config = PipelineConfig::fast();
+    let archive = hp_pipeline::compress(input, config)?;
+    let decoded = hp_pipeline::decompress(&archive)?;
+    if decoded != input {
+        return Err(HpError::InvalidData(
+            "pipeline self-test decoded bytes differ".into(),
+        ));
+    }
+    Ok(())
 }
 
 fn fnv1a64(bytes: &[u8]) -> u64 {
@@ -126,14 +210,37 @@ mod tests {
     #[test]
     fn modules_are_linked_in_order() {
         let names: Vec<&str> = MODULES.iter().map(|(name, _, _)| *name).collect();
-        assert_eq!(names, ["hp-core", "hp-pre", "hp-dsl", "hp-model", "hp-cli"]);
+        assert_eq!(
+            names,
+            [
+                "hp-core",
+                "hp-pre",
+                "hp-dsl",
+                "hp-model",
+                "hp-pipeline",
+                "hp-qa",
+                "hp-cli"
+            ]
+        );
     }
 
     #[test]
-    fn help_lists_the_m0_contract() {
+    fn help_lists_commands() {
         let help = help_text();
-        for needle in ["version", "modules", "selftest", "compress", "decompress"] {
+        for needle in [
+            "compress",
+            "decompress",
+            "verify",
+            "bench",
+            "analyze",
+            "fuzz",
+        ] {
             assert!(help.contains(needle), "help is missing `{needle}`");
         }
+    }
+
+    #[test]
+    fn pipeline_selftest_passes() {
+        pipeline_selftest().unwrap();
     }
 }

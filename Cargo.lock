@@ -9,7 +9,9 @@ dependencies = [
  "hp-core",
  "hp-dsl",
  "hp-model",
+ "hp-pipeline",
  "hp-pre",
+ "hp-qa",
 ]
 
 [[package]]

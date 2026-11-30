@@ -1,13 +1,15 @@
-//! `hp-qa` — verification, bisection, budget gates and ablation (topic 5).
+//! `hp-qa` — verification, bisection, budget gates, ablation and fuzzing (topic 5).
 
 pub mod ablation;
 pub mod bisect;
 pub mod budgets;
+pub mod fuzz;
 pub mod roundtrip;
 
 pub use ablation::{AblationResult, default_variants, run_ablation};
 pub use bisect::{bisect, bisect_roundtrip};
 pub use budgets::{BudgetLimits, BudgetMetrics, Violation, check_budgets};
+pub use fuzz::fuzz;
 pub use roundtrip::{RoundtripReport, first_difference, roundtrip};
 
 /// Canonical crate identifier.

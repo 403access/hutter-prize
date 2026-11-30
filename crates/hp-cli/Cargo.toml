@@ -11,4 +11,6 @@ description = "Single entry point for the Hutter Prize pipeline (compress/decomp
 hp-core.workspace = true
 hp-dsl.workspace = true
 hp-model.workspace = true
+hp-pipeline.workspace = true
 hp-pre.workspace = true
+hp-qa.workspace = true
