@@ -28,7 +28,9 @@ Thumbs.db
 # Large input corpora (do not commit enwik8/enwik9)
 enwik8
 enwik9
+enwik8.zip
 enwik9.zip
+data/corpus/
 *.hp
 *.hpir
 *.hpdsl

@@ -1,6 +1,6 @@
 # Task 00-04 — Corpus acquisition & reference harness
 
-- **Topic:** 00-foundations · **Phase:** 0 · **Status:** planned
+- **Topic:** 00-foundations · **Phase:** 0 · **Status:** done
 - **Depends on:** 00-01 · **Enables:** 01-01, 05-01, 06-02
 
 ## Objective
