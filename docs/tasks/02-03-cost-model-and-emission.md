@@ -1,6 +1,6 @@
 # Task 02-03 — Cost model & emission decision
 
-- **Topic:** 02-dsl-synthesizer · **Phase:** 2 · **Status:** planned
+- **Topic:** 02-dsl-synthesizer · **Phase:** 2 · **Status:** done
 - **Depends on:** 02-01, 02-02 · **Enables:** 04-01
 
 ## Objective

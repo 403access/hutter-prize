@@ -1,10 +1,12 @@
 //! `hp-dsl` — pattern and program synthesis.
 //!
-//! The miner lowers regular line runs into VM instructions.
+//! Miner, VM and the emission cost model.
 
+pub mod cost;
 pub mod miner;
 pub mod vm;
 
+pub use cost::{CostEstimate, CostModel, estimate, should_emit};
 pub use miner::{Pattern, encode_best, mine, split_lines};
 pub use vm::{MAX_OUTPUT, OP_RAW, OP_REPEAT, OP_SERIES, Op, Program};
 
