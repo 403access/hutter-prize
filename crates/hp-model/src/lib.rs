@@ -1,10 +1,10 @@
 //! `hp-model` — neuro-symbolic prediction and coding.
 //!
-//! Owns the symbolic graph-prior predictor (task 03-01), the online sequence
-//! model (03-02), the context mixer (03-03) and the `rANS` entropy codec
-//! (03-04).
-//!
-//! The crate is a placeholder in milestone M0.
+//! Milestone M3 starts with the symbolic graph prior.
+
+pub mod graph;
+
+pub use graph::GraphPrior;
 
 /// Canonical crate identifier.
 pub const CRATE_NAME: &str = "hp-model";

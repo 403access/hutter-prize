@@ -1,6 +1,6 @@
 # Task 03-01 — Symbolic graph-prior predictor
 
-- **Topic:** 03-neuro-symbolic-mixer · **Phase:** 3 · **Status:** planned
+- **Topic:** 03-neuro-symbolic-mixer · **Phase:** 3 · **Status:** done
 - **Depends on:** 01-03 · **Enables:** 03-03
 
 ## Objective
