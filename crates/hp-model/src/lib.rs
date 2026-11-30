@@ -1,7 +1,8 @@
 //! `hp-model` — neuro-symbolic prediction and coding.
 //!
-//! Context models plus static rANS and adaptive range coders.
+//! Predictor + range coder, exposed as the byte coder used by the container.
 
+pub mod coder;
 pub mod graph;
 pub mod mixer;
 pub mod model;
@@ -9,6 +10,10 @@ pub mod range;
 pub mod rans;
 pub mod sequence;
 
+pub use coder::{
+    compress, compress_with_config, compress_with_graph, compress_with_len, decompress,
+    decompress_with_config, decompress_with_graph, decompress_with_len,
+};
 pub use graph::GraphPrior;
 pub use mixer::Mixer;
 pub use model::{ModelConfig, Predictor};

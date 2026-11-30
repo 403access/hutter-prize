@@ -1,6 +1,6 @@
 # Task 04-02 — Deterministic decoder state machine
 
-- **Topic:** 04-container-decoder · **Phase:** 4 · **Status:** planned
+- **Topic:** 04-container-decoder · **Phase:** 4 · **Status:** done
 - **Depends on:** 04-01 · **Enables:** 04-03
 
 ## Objective
