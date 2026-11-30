@@ -7,6 +7,9 @@
 # Embedded webapp build (copied by scripts/copy-app.mjs)
 /static/app
 
+# Embedded marketing build (copied by the deploy workflow)
+/static/marketing
+
 # Generated files
 .docusaurus
 .cache-loader

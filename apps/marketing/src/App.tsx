@@ -129,10 +129,10 @@ export default function App() {
             architecture to compare scenarios.
           </p>
           <div className="hero-actions">
-            <a className="btn primary" href="./webapp/">
+            <a className="btn primary" href="../app/">
               Open the pipeline explorer →
             </a>
-            <a className="btn" href="./website/">
+            <a className="btn" href="../docs/roadmap">
               Read the docs
             </a>
           </div>

@@ -63,6 +63,7 @@ const config: Config = {
           label: 'Roadmap',
         },
         { to: '/app/', label: 'Pipeline Explorer', position: 'left' },
+        { to: '/marketing/', label: 'Marketing', position: 'left' },
         {
           href: 'https://github.com/403access/hutter-prize',
           label: 'GitHub',
@@ -85,7 +86,7 @@ const config: Config = {
           title: 'Explore',
           items: [
             { label: 'Pipeline Explorer', to: '/app/' },
-            { label: 'Marketing site', to: '/' },
+            { label: 'Marketing site', to: '/marketing/' },
           ],
         },
         {
