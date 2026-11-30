@@ -1,9 +1,11 @@
-//! `hp-qa` — verification, bisection and budget gates (tasks 05-01/05-02).
+//! `hp-qa` — verification, bisection, budget gates and ablation (topic 5).
 
+pub mod ablation;
 pub mod bisect;
 pub mod budgets;
 pub mod roundtrip;
 
+pub use ablation::{AblationResult, default_variants, run_ablation};
 pub use bisect::{bisect, bisect_roundtrip};
 pub use budgets::{BudgetLimits, BudgetMetrics, Violation, check_budgets};
 pub use roundtrip::{RoundtripReport, first_difference, roundtrip};

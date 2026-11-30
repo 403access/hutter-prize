@@ -1,6 +1,6 @@
 # Task 05-03 — Ablation & graph pruning
 
-- **Topic:** 05-qa-gatekeeping · **Phase:** 5 · **Status:** planned
+- **Topic:** 05-qa-gatekeeping · **Phase:** 5 · **Status:** done
 - **Depends on:** 05-02, 01-03 · **Enables:** — (continuous)
 
 ## Objective
