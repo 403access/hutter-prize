@@ -1,6 +1,6 @@
 # Task 06-03 — Fuzzing & release packaging
 
-- **Topic:** 06-cli-operations · **Phase:** 6 · **Status:** planned
+- **Topic:** 06-cli-operations · **Phase:** 6 · **Status:** done
 - **Depends on:** 06-02 · **Enables:** — (release)
 
 ## Objective
