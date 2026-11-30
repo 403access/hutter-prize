@@ -1,6 +1,6 @@
 # Task 03-02 — Online sequence model (SSM/RNN)
 
-- **Topic:** 03-neuro-symbolic-mixer · **Phase:** 3 · **Status:** planned
+- **Topic:** 03-neuro-symbolic-mixer · **Phase:** 3 · **Status:** done
 - **Depends on:** 00-02 · **Enables:** 03-03
 
 ## Objective

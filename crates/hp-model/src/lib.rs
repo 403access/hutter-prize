@@ -1,10 +1,12 @@
 //! `hp-model` — neuro-symbolic prediction and coding.
 //!
-//! Milestone M3 starts with the symbolic graph prior.
+//! Symbolic priors and a compact online recurrent state.
 
 pub mod graph;
+pub mod sequence;
 
 pub use graph::GraphPrior;
+pub use sequence::OnlineSequenceModel;
 
 /// Canonical crate identifier.
 pub const CRATE_NAME: &str = "hp-model";
