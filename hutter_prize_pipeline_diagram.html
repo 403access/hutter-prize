@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hutter-Prize Pipeline – High-Level Systemdiagramm</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-hover: #26354d;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --encode: #34d399;
+    --decode: #a78bfa;
+    --qa: #fbbf24;
+    --danger: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 20px;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .btn {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: var(--panel-hover); }
+  .btn.active {
+    background: var(--accent);
+    color: #0f172a;
+    border-color: var(--accent);
+  }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+  }
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+  .diagram-board {
+    background: #131c31;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+  }
+  .budgets-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .badge {
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--accent);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+  }
+  .badge.warn {
+    background: rgba(251, 191, 36, 0.1);
+    border-color: rgba(251, 191, 36, 0.35);
+    color: var(--qa);
+  }
+  .flow-lane {
+    margin-bottom: 18px;
+  }
+  .lane-label {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+  .nodes-row {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .node {
+    flex: 1 1 175px;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+  .node:hover, .node.selected {
+    border-color: var(--accent);
+    background: var(--panel-hover);
+    transform: translateY(-2px);
+  }
+  .node.dimmed {
+    opacity: 0.28;
+  }
+  .node-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .tag-in { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+  .tag-enc { background: rgba(52, 211, 153, 0.18); color: var(--encode); }
+  .tag-dec { background: rgba(167, 139, 250, 0.18); color: var(--decode); }
+  .tag-qa { background: rgba(251, 191, 36, 0.18); color: var(--qa); }
+  .node h3 {
+    font-size: 0.92rem;
+    margin-bottom: 4px;
+  }
+  .node p {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .node-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: #e2e8f0;
+  }
+  .metric-pill {
+    background: rgba(15, 23, 42, 0.7);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid #334155;
+  }
+  .arrow-connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 0 2px;
+  }
+  .edge-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 16px 0;
+  }
+  .edge-pill {
+    font-size: 0.74rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px dashed rgba(56, 189, 248, 0.4);
+    color: #bae6fd;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .edge-pill:hover, .edge-pill.selected {
+    background: rgba(56, 189, 248, 0.22);
+    border-style: solid;
+  }
+  .inspector {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .inspector h2 {
+    font-size: 1.05rem;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .detail-group {
+    font-size: 0.84rem;
+  }
+  .detail-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .detail-val {
+    color: #f8fafc;
+  }
+  .detail-list {
+    padding-left: 16px;
+    color: #e2e8f0;
+    font-size: 0.82rem;
+  }
+  .detail-list li { margin-bottom: 4px; }
+  @keyframes pulseFlow {
+    0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45); }
+    70% { box-shadow: 0 0 0 8px rgba(56, 189, 248, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+  }
+  .pulse {
+    animation: pulseFlow 1.6s infinite;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Hutter-Prize Neuro-Symbolische Kompressionspipeline</h1>
+      <div class="subtitle">Interaktive High-Level-Systemarchitektur für enwik9 (1.000.000.000 Bytes)</div>
+    </div>
+    <div class="controls" id="filterControls">
+      <button class="btn active" data-filter="all">Gesamte Pipeline</button>
+      <button class="btn" data-filter="encode">Kompressionspfad</button>
+      <button class="btn" data-filter="decode">Dekompressionspfad</button>
+      <button class="btn" data-filter="qa">Budgets &amp; QA-Gates</button>
+    </div>
+  </header>
+
+  <div class="main-grid">
+    <div class="diagram-board">
+      <div class="budgets-bar">
+        <span class="badge">RAM-Limit: &le; 10 GB Peak</span>
+        <span class="badge">CPU-Limit: &le; 50 h (1 Kern, keine GPU)</span>
+        <span class="badge warn">Archiv + Decoder-Binary &lt; 100,42 MB</span>
+      </div>
+
+      <div class="flow-lane">
+        <div class="lane-label">1. Kompressions- &amp; Strukturierungs-Pipeline (Encoder)</div>
+        <div class="nodes-row">
+          <div class="node" data-id="input" data-groups="all encode qa">
+            <span class="node-tag tag-in">Input</span>
+            <h3>enwik9 Rohdaten</h3>
+            <p>MediaWiki-XML-Dump (1 GB)</p>
+            <div class="node-metrics">
+              <span class="metric-pill">1.000 MB</span>
+              <span class="metric-pill">SHA-256 Referenz</span>
+            </div>
+          </div>
+
+          <div class="arrow-connector">&rarr;</div>
+
+          <div class="node" data-id="pre" data-groups="all encode">
+            <span class="node-tag tag-enc">Stufe 1</span>
+            <h3>Pre-Processor (hp-pre)</h3>
+            <p>XML-Split, Wikitext-AST, SPO-Graph &amp; Patches</p>
+            <div class="node-metrics">
+              <span class="metric-pill">RAM: 2,5 GB</span>
+              <span class="metric-pill">CPU: ~6–10 h</span>
+            </div>
+          </div>
+
+          <div class="arrow-connector">&rarr;</div>
+
+          <div class="node" data-id="dsl" data-groups="all encode">
+            <span class="node-tag tag-enc">Stufe 2</span>
+            <h3>DSL Synthesizer (hp-dsl)</h3>
+            <p>Generator-Programme für reguläre Muster</p>
+            <div class="node-metrics">
+              <span class="metric-pill">RAM: 1,0 GB</span>
+              <span class="metric-pill">CPU: ~3–5 h</span>
+            </div>
+          </div>
+
+          <div class="arrow-connector">&rarr;</div>
+
+          <div class="node" data-id="mix" data-groups="all encode">
+            <span class="node-tag tag-enc">Stufe 3</span>
+            <h3>Neuro-Symbolic Mixer</h3>
+            <p>Graph-Priors + Online-SSM + rANS</p>
+            <div class="node-metrics">
+              <span class="metric-pill">RAM: 5,0 GB</span>
+              <span class="metric-pill">CPU: ~25–30 h</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="edge-pills">
+        <div class="edge-pill" data-edge="e1">Stream-Schnittstelle 1: .hpir (AST + SPO + Patches)</div>
+        <div class="edge-pill" data-edge="e2">Stream-Schnittstelle 2: .hpdsl (Bytecode + Residuen)</div>
+        <div class="edge-pill" data-edge="e3">Stream-Schnittstelle 3: archive.hp (TOC + 6 rANS-Streams)</div>
+      </div>
+
+      <div class="flow-lane">
+        <div class="lane-label">2. Container, Deterministische Dekompression &amp; Verifikation</div>
+        <div class="nodes-row">
+          <div class="node" data-id="archive" data-groups="all encode decode qa">
+            <span class="node-tag tag-in">Container</span>
+            <h3>archive.hp</h3>
+            <p>Komprimiertes Archiv + Header/TOC</p>
+            <div class="node-metrics">
+              <span class="metric-pill">Ziel: &lt; 70–80 MB</span>
+              <span class="metric-pill">BLAKE3 / SHA-256</span>
+            </div>
+          </div>
+
+          <div class="arrow-connector">&rarr;</div>
+
+          <div class="node" data-id="decoder" data-groups="all decode qa">
+            <span class="node-tag tag-dec">Decoder</span>
+            <h3>Deterministic Decoder</h3>
+            <p>Synchrone State-Machine &amp; Stream-Stitcher</p>
+            <div class="node-metrics">
+              <span class="metric-pill">Binary: &le; 2,5 MB</span>
+              <span class="metric-pill">RAM: &le; 6,0 GB</span>
+              <span class="metric-pill">CPU: &le; 35 h</span>
+            </div>
+          </div>
+
+          <div class="arrow-connector">&rarr;</div>
+
+          <div class="node" data-id="qa" data-groups="all decode qa">
+            <span class="node-tag tag-qa">Stufe 4</span>
+            <h3>QA &amp; Budget-Gates (hp-qa)</h3>
+            <p>Bit-exakter Roundtrip &amp; Bisection</p>
+            <div class="node-metrics">
+              <span class="metric-pill">SHA-256 == Input</span>
+              <span class="metric-pill">Peak RSS &lt; 10 GB</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="inspector" id="inspector">
+      <h2 id="insTitle">Stufe auswählen</h2>
+      <div class="detail-group">
+        <div class="detail-label">Rolle im System</div>
+        <div class="detail-val" id="insRole">Klicke auf einen Knoten oder eine Schnittstelle im Diagramm, um Budgets, Ein-/Ausgaben und Determinismus-Verträge anzuzeigen.</div>
+      </div>
+      <div class="detail-group">
+        <div class="detail-label">Ressourcen- &amp; Zeitbudget</div>
+        <div class="detail-val" id="insBudget">Gesamt-Kompression: &le; 8,5 GB RAM, &le; 45 h Single-Core CPU</div>
+      </div>
+      <div class="detail-group">
+        <div class="detail-label">Technische Details &amp; Garantien</div>
+        <ul class="detail-list" id="insDetails">
+          <li>Strikte Reversibilität: decode(encode(x)) === x</li>
+          <li>Fester Seed &amp; insertion-ordered Symboltabellen</li>
+          <li>Dekompressor-Binary wird dem Archiv zugerechnet</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const ITEMS = {
+  input: {
+    title: "enwik9 Eingabedaten",
+    role: "Unkomprimierter englischsprachiger Wikipedia-XML-Dump mit exakt 1.000.000.000 Bytes.",
+    budget: "1,0 GB Rohdaten | Referenz-Hash (SHA-256) wird im Archiv-Header verankert.",
+    details: [
+      "Enthält hochgradig redundante XML-Tags, Timestamps, Revisionen, Infoboxen und Fließtext.",
+      "Wird im Streaming-Verfahren in 4-MB-Chunks verarbeitet, um RAM-Spitzen zu vermeiden."
+    ]
+  },
+  pre: {
+    title: "1. Pre-Processor (hp-pre)",
+    role: "Zerlegt XML und MediaWiki-Markup deterministisch in getrennte Kanäle (.hpir) und extrahiert Fakten.",
+    budget: "Peak RAM: 2,5 GB | Single-Core CPU: ~6–10 h",
+    details: [
+      "Trennt Metadaten (<title>, <id>, <timestamp>, <contributor>) vom Artikeltext.",
+      "Baut einen Wikitext-AST und extrahiert (Subjekt, Prädikat, Objekt)-Tripel in den Wissensgraphen.",
+      "Schreibt alle nicht-kanonischen Abweichungen in den Exact-Patch-Stream."
+    ]
+  },
+  dsl: {
+    title: "2. DSL Synthesizer (hp-dsl)",
+    role: "Sucht reguläre Muster in Tabellen, Listen und Koordinaten und erzeugt kompakten Generator-Bytecode.",
+    budget: "Peak RAM: 1,0 GB | Single-Core CPU: ~3–5 h | Decoder-Overhead: ~0,2 MB",
+    details: [
+      "Operatoren: OP_INC_INT, OP_MAP_LIST, OP_EMIT_TEMPLATE, OP_FALLBACK_PATCH.",
+      "Kostenfunktion: Ein Programm wird nur emittiert, wenn sizeof(Bytecode + Residuen) < Direktkodierung."
+    ]
+  },
+  mix: {
+    title: "3. Neuro-Symbolic Mixer & rANS (hp-mix)",
+    role: "Kombiniert symbolische Graph-Priors mit einem kompakten Online-Sequenzmodell und kodiert bitgenau.",
+    budget: "Peak RAM: 5,0 GB | Single-Core CPU: ~25–30 h | Modellgröße: ~1,5–3,0 MB",
+    details: [
+      "Lineares State-Space-Modell / kompaktes RNN (O(1) pro Schritt) mit deterministischem Online-Update.",
+      "Da Encoder und Decoder dieselben rekonstruierten Chunks sehen, müssen keine Gewichts-Checkpoints gespeichert werden.",
+      "16/32-Bit rANS-Coder schreibt die gewichteten Wahrscheinlichkeiten ins Archiv."
+    ]
+  },
+  archive: {
+    title: "Container-Format: archive.hp",
+    role: "Self-contained Binärarchiv mit Magic Header, SHA-256-Prüfsumme, Seed, TOC und 6 getrennten Streams.",
+    budget: "Zielgröße: deutlich unter 70–80 MB (Rekord-Referenz: 100,42 MB inkl. Decoder)",
+    details: [
+      "Stream 0: Symbol & Graph Table | Stream 1: DSL Bytecode Programs",
+      "Stream 2: Page/Rev Meta & Deltas | Stream 3: AST & Markup Tokens",
+      "Stream 4: Prose Stream | Stream 5: Exact Patch / Residual"
+    ]
+  },
+  decoder: {
+    title: "Deterministic Decoder",
+    role: "Spiegelbildliche Rekonstruktion der 6 Streams und Zusammenführung zum exakten enwik9-Bytestrom.",
+    budget: "Binary-Größe: <= 2,5 MB (zählt zum Score!) | Peak RAM: <= 6,0 GB | CPU: <= 35 h",
+    details: [
+      "Materialisiert zuerst Symboltabelle, Wissensgraph und DSL-Programme in begrenzten Memory-Arenas.",
+      "Führt exakt dieselben deterministischen Online-Updates wie der Encoder aus.",
+      "Stream-Stitcher wendet zuletzt den Exact-Patch-Stream auf die kanonische Rekonstruktion an."
+    ]
+  },
+  qa: {
+    title: "4. QA, Verifikation & Budget-Gates (hp-qa)",
+    role: "Stellt Bit-für-Bit-Korrektheit und die Einhaltung aller Hutter-Prize-Regeln sicher.",
+    budget: "Nur Entwicklung / CI (nicht Teil des Archivs)",
+    details: [
+      "Prüft SHA-256(decompressed) === SHA-256(enwik9).",
+      "Automatische binäre Bisection isoliert bei Abweichungen sofort den fehlerhaften Artikel/Block.",
+      "Pareto-Gate verwirft Änderungen, die das Verhältnis aus gesparten Bytes zu CPU-Zeit/RAM verschlechtern."
+    ]
+  },
+  e1: {
+    title: "Schnittstelle 1: .hpir (Intermediate Representation)",
+    role: "Typisierter Little-Endian Binärstream zwischen Pre-Processor und DSL/Mixer.",
+    budget: "Streaming-Chunks à 4 MB Rohdaten | Deterministische insertion-ordered IDs",
+    details: [
+      "Enthält SymbolTable, MetaRecord, AstNode, SpoTriple und PatchOp.",
+      "Isoliert testbar: reconstruct_from_ir(ir) muss exakt dem Eingabe-Slice entsprechen."
+    ]
+  },
+  e2: {
+    title: "Schnittstelle 2: .hpdsl (Bytecode & Residuen)",
+    role: "Kompakte Generator-Skripte für hochreguläre Abschnitte plus Korrektur-Patches.",
+    budget: "Minimale VM im Decoder (~0,2 MB Code)",
+    details: [
+      "Reduziert Entropie bei Jahreszahlenreihen, Tabellenzeilen und wiederkehrenden Infobox-Mustern."
+    ]
+  },
+  e3: {
+    title: "Schnittstelle 3: archive.hp (rANS-Bitstrom)",
+    role: "Finales Archivformat für die Einreichung beim Hutter Prize.",
+    budget: "Archivgröße + komprimiertes Decoder-Executable = Gesamtscore",
+    details: [
+      "Jeder Stream im TOC besitzt eigene Codec-Flags (RAW, RANS, DELTA_VARINT) und Prüfsummen."
+    ]
+  }
+};
+
+const nodes = document.querySelectorAll('.node');
+const edges = document.querySelectorAll('.edge-pill');
+const buttons = document.querySelectorAll('.btn');
+
+function showDetails(key) {
+  const item = ITEMS[key];
+  if (!item) return;
+  document.getElementById('insTitle').textContent = item.title;
+  document.getElementById('insRole').textContent = item.role;
+  document.getElementById('insBudget').textContent = item.budget;
+  const list = document.getElementById('insDetails');
+  list.innerHTML = '';
+  item.details.forEach(d => {
+    const li = document.createElement('li');
+    li.textContent = d;
+    list.appendChild(li);
+  });
+  nodes.forEach(n => n.classList.toggle('selected', n.dataset.id === key));
+  edges.forEach(e => e.classList.toggle('selected', e.dataset.edge === key));
+}
+
+nodes.forEach(n => n.addEventListener('click', () => showDetails(n.dataset.id)));
+edges.forEach(e => e.addEventListener('click', () => showDetails(e.dataset.edge)));
+
+buttons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    buttons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filter = btn.dataset.filter;
+    nodes.forEach(n => {
+      const groups = n.dataset.groups.split(' ');
+      const active = filter === 'all' || groups.includes(filter);
+      n.classList.toggle('dimmed', !active);
+      n.classList.toggle('pulse', filter !== 'all' && active);
+    });
+  });
+});
+
+showDetails('mix');
+</script>
+</body>
+</html>
