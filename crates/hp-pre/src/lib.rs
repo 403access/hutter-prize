@@ -1,10 +1,12 @@
 //! `hp-pre` — structure and knowledge decomposition.
 //!
-//! The span-preserving XML lexer and wikitext AST form the structural front-end.
+//! The lexer, AST and SPO graph are the structural front-end for the coder.
 
+pub mod spo;
 pub mod wikitext;
 pub mod xml;
 
+pub use spo::{SpoGraph, Triple, extract, extract_from_mediawiki};
 pub use wikitext::{Node, NodeKind, Param, Wikitext};
 pub use xml::{TokenKind, XmlLexer, XmlToken, is_mediawiki_xml, tag_name, tokenize};
 

@@ -1,6 +1,6 @@
 # Task 01-03 — SPO knowledge-graph extractor
 
-- **Topic:** 01-preprocessor · **Phase:** 1 · **Status:** planned
+- **Topic:** 01-preprocessor · **Phase:** 1 · **Status:** done
 - **Depends on:** 01-02 · **Enables:** 03-01, 05-03
 
 ## Objective
