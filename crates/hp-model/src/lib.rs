@@ -4,6 +4,7 @@
 
 pub mod coder;
 pub mod graph;
+pub mod matcher;
 pub mod mixer;
 pub mod model;
 pub mod range;
@@ -15,6 +16,7 @@ pub use coder::{
     decompress_with_config, decompress_with_graph, decompress_with_len,
 };
 pub use graph::GraphPrior;
+pub use matcher::MatchModel;
 pub use mixer::Mixer;
 pub use model::{ModelConfig, Predictor};
 pub use range::{RangeDecoder, RangeEncoder};

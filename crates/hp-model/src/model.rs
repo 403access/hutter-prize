@@ -4,6 +4,7 @@
 //! recurrent state and an optional graph prior through an integer mixer.
 
 use crate::graph::GraphPrior;
+use crate::matcher::MatchModel;
 use crate::mixer::{MODEL_COUNT, Mixer};
 use crate::sequence::OnlineSequenceModel;
 
@@ -38,6 +39,7 @@ pub struct Predictor {
     context: u32,
     word_hash: u32,
     sequence: OnlineSequenceModel,
+    matcher: MatchModel,
     mixer: Mixer,
     graph: Option<GraphPrior>,
 }
@@ -64,6 +66,7 @@ impl Predictor {
             context: 0,
             word_hash: 0,
             sequence: OnlineSequenceModel::new(bits),
+            matcher: MatchModel::new((bits + 2).clamp(12, 24)),
             mixer: Mixer::new(),
             graph,
         }
@@ -84,6 +87,7 @@ impl Predictor {
         self.context = 0;
         self.word_hash = 0;
         self.sequence.reset();
+        self.matcher.reset();
         self.mixer = Mixer::new();
     }
 
@@ -91,14 +95,18 @@ impl Predictor {
     #[must_use]
     pub fn predict(&self, c0: u16) -> u32 {
         let predictions = self.predictions(c0);
-        self.mixer.predict(c0, &predictions)
+        let mixed = self
+            .mixer
+            .predict(c0, self.matcher.state(), &predictions);
+        mixed
     }
 
     /// Updates every model after observing a bit.
     pub fn update(&mut self, c0: u16, bit: u8) {
         let predictions = self.predictions(c0);
-        let mixed = self.mixer.predict(c0, &predictions);
-        self.mixer.update(c0, &predictions, bit, mixed);
+        let state = self.matcher.state();
+        let mixed = self.mixer.predict(c0, state, &predictions);
+        self.mixer.update(c0, state, &predictions, bit, mixed);
 
         for (model, table) in self.tables.iter_mut().enumerate() {
             let index = index_for(self.history, self.word_hash, self.mask, model, c0);
@@ -120,6 +128,7 @@ impl Predictor {
             self.word_hash = 0;
         }
         self.sequence.observe_byte(byte);
+        self.matcher.observe_byte(byte);
     }
 
     /// Last four bytes as a little-endian context.
@@ -146,6 +155,7 @@ impl Predictor {
             .as_ref()
             .and_then(|graph| graph.predict(self.context, c0))
             .unwrap_or(2048);
+        predictions[8] = self.matcher.predict_bit(c0);
         predictions
     }
 
