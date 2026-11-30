@@ -99,9 +99,7 @@ impl Predictor {
     #[must_use]
     pub fn predict(&self, c0: u16) -> u32 {
         let predictions = self.predictions(c0);
-        let mixed = self
-            .mixer
-            .predict(c0, self.matcher.state(), &predictions);
+        let mixed = self.mixer.predict(c0, self.matcher.state(), &predictions);
         self.sse.predict(mixed, c0, self.history as u8)
     }
 

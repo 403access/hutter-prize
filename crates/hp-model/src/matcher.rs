@@ -100,8 +100,7 @@ impl MatchModel {
                     let position = candidate as usize;
                     if position >= context
                         && position < self.history.len()
-                        && self.history[position - context..position]
-                            == self.history[start..]
+                        && self.history[position - context..position] == self.history[start..]
                     {
                         self.match_pos = position;
                         self.match_len = context as u32;
@@ -229,6 +228,9 @@ mod tests {
         }
         assert!(total > text.len() / 2, "match model rarely active");
         let accuracy = correct as f64 / total as f64;
-        assert!(accuracy > 0.95, "accuracy {accuracy:.4} ({correct}/{total})");
+        assert!(
+            accuracy > 0.95,
+            "accuracy {accuracy:.4} ({correct}/{total})"
+        );
     }
 }
