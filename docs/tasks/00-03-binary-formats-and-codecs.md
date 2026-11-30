@@ -1,6 +1,6 @@
 # Task 00-03 — Binary formats & codecs
 
-- **Topic:** 00-foundations · **Phase:** 0 · **Status:** planned
+- **Topic:** 00-foundations · **Phase:** 0 · **Status:** done
 - **Depends on:** 00-02 · **Enables:** 01-03, 02-02, 04-01
 
 ## Objective

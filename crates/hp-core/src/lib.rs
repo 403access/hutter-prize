@@ -1,17 +1,22 @@
 //! `hp-core` — deterministic substrate shared by every pipeline stage.
 //!
-//! Milestone M0 starts with the bounded arena and deterministic bit/byte I/O.
+//! Provides the bounded arena, deterministic bit/byte I/O, LEB128 varints and
+//! the integrity primitives used by the binary formats.
 
 #![forbid(unsafe_code)]
 
 pub mod arena;
 pub mod bitio;
+pub mod checksum;
 pub mod error;
+pub mod sha256;
 pub mod varint;
 
 pub use arena::{Arena, ArenaMark, ArenaSpan};
 pub use bitio::{BitReader, BitWriter};
+pub use checksum::crc32;
 pub use error::{HpError, Result};
+pub use sha256::{hex_digest, sha256};
 pub use varint::{decode_varint, encode_varint, varint_len};
 
 /// Canonical crate identifier.
