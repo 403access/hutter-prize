@@ -1,6 +1,6 @@
 # Task 04-01 — archive.hp container format
 
-- **Topic:** 04-container-decoder · **Phase:** 4 · **Status:** planned
+- **Topic:** 04-container-decoder · **Phase:** 4 · **Status:** done
 - **Depends on:** 00-03, 03-04 · **Enables:** 04-02
 
 ## Objective
