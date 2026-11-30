@@ -1,6 +1,6 @@
 # Task 00-02 — Arena allocator & deterministic I/O
 
-- **Topic:** 00-foundations · **Phase:** 0 · **Status:** planned
+- **Topic:** 00-foundations · **Phase:** 0 · **Status:** done
 - **Depends on:** 00-01 · **Enables:** 01-01, 03-04
 
 ## Objective

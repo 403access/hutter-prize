@@ -1,11 +1,18 @@
 //! `hp-core` — deterministic substrate shared by every pipeline stage.
 //!
-//! This crate is intentionally dependency-free. It will grow the bounded
-//! arenas, deterministic bit/byte I/O and the `.hpir` / `.hpdsl` / `.hp`
-//! codecs described in tasks 00-02 and 00-03.
-//!
-//! The only thing it exposes today is a stable identity so the CLI and the CI
-//! telemetry can prove the native workspace is wired together.
+//! Milestone M0 starts with the bounded arena and deterministic bit/byte I/O.
+
+#![forbid(unsafe_code)]
+
+pub mod arena;
+pub mod bitio;
+pub mod error;
+pub mod varint;
+
+pub use arena::{Arena, ArenaMark, ArenaSpan};
+pub use bitio::{BitReader, BitWriter};
+pub use error::{HpError, Result};
+pub use varint::{decode_varint, encode_varint, varint_len};
 
 /// Canonical crate identifier.
 pub const CRATE_NAME: &str = "hp-core";
