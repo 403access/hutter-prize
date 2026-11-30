@@ -1,6 +1,6 @@
 # Task 01-02 — Wikitext AST builder
 
-- **Topic:** 01-preprocessor · **Phase:** 1 · **Status:** planned
+- **Topic:** 01-preprocessor · **Phase:** 1 · **Status:** done
 - **Depends on:** 01-01 · **Enables:** 01-03, 02-01
 
 ## Objective

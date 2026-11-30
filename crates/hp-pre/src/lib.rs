@@ -1,9 +1,11 @@
 //! `hp-pre` — structure and knowledge decomposition.
 //!
-//! Milestone M1 starts with the streaming XML/MediaWiki lexer.
+//! The span-preserving XML lexer and wikitext AST form the structural front-end.
 
+pub mod wikitext;
 pub mod xml;
 
+pub use wikitext::{Node, NodeKind, Param, Wikitext};
 pub use xml::{TokenKind, XmlLexer, XmlToken, is_mediawiki_xml, tag_name, tokenize};
 
 /// Canonical crate identifier.
