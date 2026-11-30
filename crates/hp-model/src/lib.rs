@@ -1,15 +1,19 @@
 //! `hp-model` — neuro-symbolic prediction and coding.
 //!
-//! Context models, an adaptive mixer and an online recurrent state.
+//! Context models plus static rANS and adaptive range coders.
 
 pub mod graph;
 pub mod mixer;
 pub mod model;
+pub mod range;
+pub mod rans;
 pub mod sequence;
 
 pub use graph::GraphPrior;
 pub use mixer::Mixer;
 pub use model::{ModelConfig, Predictor};
+pub use range::{RangeDecoder, RangeEncoder};
+pub use rans::{PROB_BITS, PROB_SCALE, RANS_L, RansDecoder, RansEncoder};
 pub use sequence::OnlineSequenceModel;
 
 /// Canonical crate identifier.
