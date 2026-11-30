@@ -1,6 +1,6 @@
 # Task 01-04 — Canonical normalization & exact patches
 
-- **Topic:** 01-preprocessor · **Phase:** 1 · **Status:** planned
+- **Topic:** 01-preprocessor · **Phase:** 1 · **Status:** done
 - **Depends on:** 01-02, 01-03 · **Enables:** 02-01, 04-03
 
 ## Objective

@@ -1,11 +1,13 @@
 //! `hp-pre` — structure and knowledge decomposition.
 //!
-//! The lexer, AST and SPO graph are the structural front-end for the coder.
+//! Lexer, AST, SPO graph and exact canonical patches.
 
+pub mod canonical;
 pub mod spo;
 pub mod wikitext;
 pub mod xml;
 
+pub use canonical::{Canonical, Patch, canonicalize, decode_patches, encode_patches, restore};
 pub use spo::{SpoGraph, Triple, extract, extract_from_mediawiki};
 pub use wikitext::{Node, NodeKind, Param, Wikitext};
 pub use xml::{TokenKind, XmlLexer, XmlToken, is_mediawiki_xml, tag_name, tokenize};
