@@ -10,6 +10,7 @@ pub mod model;
 pub mod range;
 pub mod rans;
 pub mod sequence;
+pub mod sse;
 
 pub use coder::{
     compress, compress_with_config, compress_with_graph, compress_with_len, decompress,
@@ -22,6 +23,7 @@ pub use model::{ModelConfig, Predictor};
 pub use range::{RangeDecoder, RangeEncoder};
 pub use rans::{PROB_BITS, PROB_SCALE, RANS_L, RansDecoder, RansEncoder};
 pub use sequence::OnlineSequenceModel;
+pub use sse::Sse;
 
 /// Canonical crate identifier.
 pub const CRATE_NAME: &str = "hp-model";

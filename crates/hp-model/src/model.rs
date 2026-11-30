@@ -7,6 +7,7 @@ use crate::graph::GraphPrior;
 use crate::matcher::MatchModel;
 use crate::mixer::{MODEL_COUNT, Mixer};
 use crate::sequence::OnlineSequenceModel;
+use crate::sse::Sse;
 
 /// Predictor configuration.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -41,6 +42,7 @@ pub struct Predictor {
     sequence: OnlineSequenceModel,
     matcher: MatchModel,
     mixer: Mixer,
+    sse: Sse,
     graph: Option<GraphPrior>,
 }
 
@@ -68,6 +70,7 @@ impl Predictor {
             sequence: OnlineSequenceModel::new(bits),
             matcher: MatchModel::new((bits + 2).clamp(12, 24)),
             mixer: Mixer::new(),
+            sse: Sse::new(),
             graph,
         }
     }
@@ -89,6 +92,7 @@ impl Predictor {
         self.sequence.reset();
         self.matcher.reset();
         self.mixer = Mixer::new();
+        self.sse.reset();
     }
 
     /// Predicts the probability of the next bit (1..4095).
@@ -98,7 +102,7 @@ impl Predictor {
         let mixed = self
             .mixer
             .predict(c0, self.matcher.state(), &predictions);
-        mixed
+        self.sse.predict(mixed, c0, self.history as u8)
     }
 
     /// Updates every model after observing a bit.
@@ -106,6 +110,7 @@ impl Predictor {
         let predictions = self.predictions(c0);
         let state = self.matcher.state();
         let mixed = self.mixer.predict(c0, state, &predictions);
+        self.sse.update(mixed, bit, c0, self.history as u8);
         self.mixer.update(c0, state, &predictions, bit, mixed);
 
         for (model, table) in self.tables.iter_mut().enumerate() {
