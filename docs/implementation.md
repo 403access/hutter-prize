@@ -62,21 +62,36 @@ npm run build:native
 ## Real corpus
 
 ```bash
-bash scripts/fetch-corpus.sh           # downloads enwik8 + enwik9 into data/corpus
-bash scripts/bench.sh data/corpus/enwik8 --max-bytes 1000000 --bits 18 --repeats 1
+bash scripts/fetch-corpus.sh 9         # downloads enwik9 into data/corpus
+bash scripts/bench.sh data/corpus/enwik9 --max-bytes 10000000 --bits 20 --repeats 1
+bash scripts/bench.sh data/corpus/enwik9 --bits 20 --repeats 1
 ```
 
 The fetch script prints the SHA-256 of each corpus; set `REF=<digest>` to make a
-mismatch fatal.
+mismatch fatal. Current enwik9 measurements are in
+[`docs/benchmarks/enwik9.md`](benchmarks/enwik9.md).
+
+## Recent improvements
+
+- **Match model** — verified 6-byte context lookups with a coarse match-length
+  state; the mixer learns separate weights per match state.
+- **SSE/APM** — interpolated secondary probability estimation keyed by the bit
+  prefix and previous byte.
+
+On the full enwik9 corpus the 20-bit raw model improves from **2.582 bpc**
+(322,799,775 bytes) to **1.976 bpc** (246,972,083 bytes), a 23.5% reduction with
+a byte-exact 1 GB round-trip. Peak RSS was 3.52 GB and the decode took 423 s.
+See [`docs/benchmarks/enwik9.md`](benchmarks/enwik9.md).
 
 ## Known limitations
 
-- The full `enwik9` run is not executed here: the current bitwise mixer is slow
-  and the model is intentionally small. The contest budget gates are wired but
-  only exercised on sample workloads.
+- The full `enwik9` run is executed manually outside CI because it is slow; the
+  CI telemetry runs a small structured sample plus the decoder-binary gate.
+- The current model is far from the 0.803 bpc record. These are development
+  measurements, not a contest submission.
 - The adaptive coder is a range coder; the rANS implementation is a static stack
   codec used for block experiments. Both are deterministic and tested.
 - The graph prior is used only when the extracted graph is small enough to be
   plausible side information; large dumps fall back to the raw model.
-- No claim is made that the current ratio beats the record. The repository is a
-  complete, testable implementation of the proposed architecture.
+- The repository is a complete, testable implementation of the proposed
+  architecture, not yet a record-breaking compressor.

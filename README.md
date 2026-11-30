@@ -60,7 +60,20 @@ for the task-by-task map and verification commands.
 
 > The pipeline is a working, byte-exact research implementation. It is tested on
 > samples, synthetic data and fuzzing, but the full `enwik9` contest run is not
-> executed here. The current lightweight mixer is not expected to beat the record yet.
+> executed in CI. The current lightweight mixer is not expected to beat the record yet.
+
+### Current enwik9 result
+
+Raw mode, 20-bit model, full 1 GB round-trip:
+
+| Variant | Archive | bpc |
+| --- | ---: | ---: |
+| Baseline context mixer | 322,799,775 B | 2.582 |
+| + match model + SSE/APM | **246,972,083 B** | **1.976** |
+
+The match + SSE version is 23.5% smaller than the baseline, but still about
+2.46× the 100,424,672-byte record. See
+[`docs/benchmarks/enwik9.md`](docs/benchmarks/enwik9.md) for timings and RSS.
 
 ## Quick start
 
