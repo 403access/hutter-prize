@@ -1,9 +1,11 @@
 //! `hp-dsl` — pattern and program synthesis.
 //!
-//! Milestone M2 starts with the bounded bytecode VM.
+//! The miner lowers regular line runs into VM instructions.
 
+pub mod miner;
 pub mod vm;
 
+pub use miner::{Pattern, encode_best, mine, split_lines};
 pub use vm::{MAX_OUTPUT, OP_RAW, OP_REPEAT, OP_SERIES, Op, Program};
 
 /// Canonical crate identifier.

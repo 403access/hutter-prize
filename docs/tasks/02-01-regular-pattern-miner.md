@@ -1,6 +1,6 @@
 # Task 02-01 — Regular-pattern miner
 
-- **Topic:** 02-dsl-synthesizer · **Phase:** 2 · **Status:** planned
+- **Topic:** 02-dsl-synthesizer · **Phase:** 2 · **Status:** done
 - **Depends on:** 01-02, 01-04 · **Enables:** 02-03
 
 ## Objective
