@@ -10,7 +10,8 @@
 // peak RSS / CPU are informational here and become hard gates in task 05-02.
 
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -138,6 +139,33 @@ function formatSeconds(seconds) {
   return `${seconds.toFixed(3)} s`
 }
 
+function measureArchive() {
+  const dir = mkdtempSync(join(tmpdir(), 'hp-telemetry-'))
+  const samplePath = join(dir, 'sample.xml')
+  const archivePath = join(dir, 'sample.hp')
+  const sample = `<?xml version="1.0"?>\n<mediawiki><page><title>Telemetry</title><revision><text>{{Infobox test|year=2026}}\n== Rules ==\nThe [[Hutter Prize|contest]] rewards compression.\n* Item 1\n* Item 2\n* Item 3\n* Item 4\n* Item 5\n</text></revision></page></mediawiki>\n`.repeat(20)
+  writeFileSync(samplePath, sample)
+  const result = spawnSync(
+    BINARY,
+    ['compress', '--in', samplePath, '--out', archivePath, '--bits', '12', '--mode', 'structured', '--no-verify'],
+    { encoding: 'utf8' },
+  )
+  try {
+    if (result.status !== 0 || !existsSync(archivePath)) {
+      return { bytes: null, originalBytes: sample.length, ratio: null, status: 'failed' }
+    }
+    const bytes = statSync(archivePath).size
+    return {
+      bytes,
+      originalBytes: sample.length,
+      ratio: bytes / sample.length,
+      status: 'ok',
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+
 function status(pass) {
   return pass ? 'pass' : 'FAIL'
 }
@@ -146,6 +174,7 @@ ensureBuilt()
 
 const binaryBytes = statSync(BINARY).size
 const workload = measureWorkload()
+const archive = measureArchive()
 
 const binaryOk = binaryBytes <= BUDGETS.decoderBinaryBytes && workload.exitCode === 0
 const telemetry = {
@@ -163,8 +192,8 @@ const telemetry = {
     decoderBinary: formatBytes(binaryBytes),
   },
   archive: {
-    bytes: null,
-    status: 'pending: tasks 04-01..04-03 introduce the .hp container',
+    ...archive,
+    note: 'deterministic structured sample; full enwik9 run is not part of CI',
   },
   workload: {
     name: 'hp-cli selftest',
@@ -196,9 +225,9 @@ const telemetry = {
     },
     archiveBytes: {
       limit: BUDGETS.archiveBytes,
-      actual: null,
+      actual: archive.bytes,
       enforced: false,
-      note: 'wired, pending the .hp container (task 04-01)',
+      note: 'sample archive only; full enwik9 gate lands in task 05-02',
     },
   },
   gate: {
@@ -207,16 +236,16 @@ const telemetry = {
   },
 }
 
-const summary = `### Native telemetry (M0)
+const summary = `### Native telemetry
 
 | Metric | Value | Budget | Status |
 | --- | ---: | ---: | :---: |
 | Decoder binary | ${telemetry.artifacts.decoderBinary} (${binaryBytes} B) | ${formatBytes(BUDGETS.decoderBinaryBytes)} | ${status(binaryBytes <= BUDGETS.decoderBinaryBytes)} |
-| \`archive.hp\` | pending (task 04-01) | ${formatBytes(BUDGETS.archiveBytes)} | pending |
+| Sample archive | ${archive.bytes === null ? 'failed' : `${formatBytes(archive.bytes)} (${(archive.ratio * 100).toFixed(2)}% of ${formatBytes(archive.originalBytes)})`} | ${formatBytes(BUDGETS.archiveBytes)} | ${archive.status === 'ok' ? 'info' : 'FAIL'} |
 | Peak RSS (selftest) | ${formatBytes(workload.peakRssBytes)} | ${formatBytes(BUDGETS.peakRssBytes)} | info |
 | CPU time (selftest) | ${formatSeconds(workload.cpuSeconds)} | ${formatSeconds(BUDGETS.cpuSeconds)} | info |
 | Wall time (selftest) | ${formatSeconds(workload.wallSeconds)} | — | info |
-| Selftest digest | \`${workload.stdout || 'n/a'}\` | — | ${status(workload.exitCode === 0)} |
+| Selftest digest | \`${(workload.stdout || 'n/a').replaceAll('\n', ' · ')}\` | — | ${status(workload.exitCode === 0)} |
 
 Toolchain: \`${telemetry.toolchain.rustc}\` · \`${telemetry.toolchain.node}\` · \`${telemetry.toolchain.platform}\`
 `

@@ -29,6 +29,10 @@
     "repro": "node scripts/repro-build.mjs",
     "telemetry": "node scripts/telemetry.mjs",
     "gate:budget": "node scripts/telemetry.mjs --gate",
+    "fetch:corpus": "bash scripts/fetch-corpus.sh",
+    "bench:corpus": "bash scripts/bench.sh",
+    "fuzz": "bash scripts/fuzz.sh",
+    "package": "bash scripts/package.sh",
     "clean": "cargo clean"
   }
 }

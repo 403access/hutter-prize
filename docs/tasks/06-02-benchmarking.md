@@ -1,6 +1,6 @@
 # Task 06-02 — Benchmarking (`enwik8` → `enwik9`)
 
-- **Topic:** 06-cli-operations · **Phase:** 6 · **Status:** planned
+- **Topic:** 06-cli-operations · **Phase:** 6 · **Status:** done
 - **Depends on:** 06-01 · **Enables:** 06-03
 
 ## Objective
