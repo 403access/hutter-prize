@@ -1,0 +1,32 @@
+import { test, expect } from '@playwright/test'
+
+test('renders the app and navigates across tabs', async ({ page }) => {
+  await page.goto('/')
+
+  await expect(
+    page.getByRole('heading', { name: 'Hutter Prize — Pipeline Explorer' }),
+  ).toBeVisible()
+  await expect(page.getByText('Record', { exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Roadmap' }).click()
+  await expect(page.getByText('Foundations & Deterministic Core')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Data & Records' }).click()
+  await expect(page.getByText('enwik9 leaderboard')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Pipeline' }).click()
+  await expect(page.locator('[data-testid="stage-mix"]')).toBeVisible()
+})
+
+test('scenario presets update the verdict', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Scenarios' }).click()
+
+  await expect(page.getByText(/Beats the record by ≥1%/)).toBeVisible()
+
+  await page.getByRole('button', { name: 'Statistical baseline' }).click()
+  await expect(page.getByText('Does not beat the record')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Neuro-symbolic (proposed)' }).click()
+  await expect(page.getByText(/Beats the record by ≥1%/)).toBeVisible()
+})

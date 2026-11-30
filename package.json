@@ -1,0 +1,20 @@
+{
+  "name": "hutter-prize",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/webapp",
+    "apps/marketing"
+  ],
+  "scripts": {
+    "dev:webapp": "npm run dev -w @hutter/webapp",
+    "build:webapp": "npm run build -w @hutter/webapp",
+    "preview:webapp": "npm run preview -w @hutter/webapp",
+    "test:webapp": "npm run test -w @hutter/webapp",
+    "test:e2e:webapp": "npm run test:e2e -w @hutter/webapp",
+    "dev:marketing": "npm run dev -w @hutter/marketing",
+    "build:marketing": "npm run build -w @hutter/marketing",
+    "build": "npm run build:webapp && npm run build:marketing",
+    "test": "npm run test:webapp"
+  }
+}

@@ -1,6 +1,13 @@
 # Dependencies
 node_modules/
 
+# Build & test artifacts
+dist/
+coverage/
+test-results/
+playwright-report/
+.vite/
+
 # Docusaurus build artifacts
 website/build/
 website/.docusaurus/
