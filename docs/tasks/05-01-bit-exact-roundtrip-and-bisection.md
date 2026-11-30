@@ -1,6 +1,6 @@
 # Task 05-01 — Bit-exact roundtrip & bisection
 
-- **Topic:** 05-qa-gatekeeping · **Phase:** 5 · **Status:** planned
+- **Topic:** 05-qa-gatekeeping · **Phase:** 5 · **Status:** done
 - **Depends on:** 04-03 · **Enables:** 05-02
 
 ## Objective

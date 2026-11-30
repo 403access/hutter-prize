@@ -6,6 +6,7 @@ members = [
   "crates/hp-dsl",
   "crates/hp-model",
   "crates/hp-pipeline",
+  "crates/hp-qa",
   "crates/hp-cli",
 ]
 
@@ -22,6 +23,7 @@ hp-pre = { path = "crates/hp-pre" }
 hp-dsl = { path = "crates/hp-dsl" }
 hp-model = { path = "crates/hp-model" }
 hp-pipeline = { path = "crates/hp-pipeline" }
+hp-qa = { path = "crates/hp-qa" }
 hp-cli = { path = "crates/hp-cli" }
 
 [profile.release]

@@ -46,3 +46,11 @@ version = "0.1.0"
 dependencies = [
  "hp-core",
 ]
+
+[[package]]
+name = "hp-qa"
+version = "0.1.0"
+dependencies = [
+ "hp-core",
+ "hp-pipeline",
+]
