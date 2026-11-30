@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Docusaurus build artifacts
+website/build/
+website/.docusaurus/
+website/node_modules/
+website/.cache-loader/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs / temp
+*.log
+*.tmp
+
+# Large input corpora (do not commit enwik8/enwik9)
+enwik8
+enwik9
+enwik9.zip
+*.hp
+*.hpir
+*.hpdsl

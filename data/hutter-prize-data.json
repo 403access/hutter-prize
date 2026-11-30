@@ -1,0 +1,204 @@
+{
+  "meta": {
+    "title": "Hutter Prize — Lossless Compression of Human Knowledge",
+    "source": "prize.hutter1.net (read 2026-11-30)",
+    "description": "Canonical, hand-transcribed dataset of Hutter Prize records, rules and corpus facts used by the interactive pipeline explorer.",
+    "note": "Score = decompressor/compressor program size (S1) + compressed archive size (S2). Lower is better."
+  },
+  "corpus": {
+    "enwik8": {
+      "bytes": 100000000,
+      "mb": 100,
+      "description": "First 10^8 bytes of a 2006 English Wikipedia XML dump."
+    },
+    "enwik9": {
+      "bytes": 1000000000,
+      "mb": 1000,
+      "description": "First 10^9 bytes of a 2006 English Wikipedia XML dump (frozen corpus — no benchmark drift)."
+    }
+  },
+  "rules": {
+    "ramLimitGB": 10,
+    "cpuTimeLimitHours": 50,
+    "hddLimitGB": 100,
+    "singleCpuCore": true,
+    "noGPU": true,
+    "minImprovementPercent": 1.0,
+    "totalPrizeEUR": 500000,
+    "minPrizeEUR": 5000,
+    "scoreDefinition": "S = S1 (decompressor size) + S2 (archive size); must satisfy S < L (previous record)",
+    "prizeFormula": "Award = 500000 EUR * (1 - S/L), minimum 5000 EUR"
+  },
+  "currentRecord": {
+    "author": "Vladimir Ivanov",
+    "date": "2026-07-24",
+    "program": "fx2-cmix-T",
+    "totalBytes": 100424672,
+    "compressionFactor": 9.96,
+    "bpc": 0.803,
+    "improvementPercent": 7.46,
+    "awardEUR": 37300,
+    "ram": "~10GB",
+    "time": "~50h",
+    "sponsor": "Computer History Museum"
+  },
+  "nextTarget": {
+    "bytesForOnePercent": 99420425,
+    "bytesForSevenPercent": 93394945,
+    "bytesForTenPercent": 90382205,
+    "bytesForFifteenPercent": 85360971
+  },
+  "enwik9Records": [
+    {
+      "author": "Alexander Rhatushnyak",
+      "date": "2019-07-04",
+      "program": "phda9v1.8",
+      "totalBytes": 116673681,
+      "compressionFactor": 8.57,
+      "bpc": 0.933,
+      "improvementPercent": 0,
+      "awardEUR": 0,
+      "status": "pre-prize baseline",
+      "ram": "-",
+      "time": "-"
+    },
+    {
+      "author": "Artemiy Margaritov",
+      "date": "2021-05-31",
+      "program": "starlit",
+      "totalBytes": 115352938,
+      "compressionFactor": 8.67,
+      "bpc": 0.923,
+      "improvementPercent": 1.1,
+      "awardEUR": 9000,
+      "status": "awarded",
+      "ram": "10GB",
+      "time": "~50h"
+    },
+    {
+      "author": "Saurabh Kumar",
+      "date": "2023-07-16",
+      "program": "fast cmix",
+      "totalBytes": 114156155,
+      "compressionFactor": 8.76,
+      "bpc": 0.913,
+      "improvementPercent": 1.04,
+      "awardEUR": 5187,
+      "status": "awarded",
+      "ram": "8.4GB",
+      "time": "43h"
+    },
+    {
+      "author": "Kaido Orav",
+      "date": "2024-02-02",
+      "program": "fx-cmix",
+      "totalBytes": 112578322,
+      "compressionFactor": 8.88,
+      "bpc": 0.901,
+      "improvementPercent": 1.38,
+      "awardEUR": 6911,
+      "status": "awarded",
+      "ram": "8.9GB",
+      "time": "~50h"
+    },
+    {
+      "author": "Kaido Orav & Byron Knoll",
+      "date": "2024-09-03",
+      "program": "fx2-cmix",
+      "totalBytes": 110793128,
+      "compressionFactor": 9.03,
+      "bpc": 0.886,
+      "improvementPercent": 1.59,
+      "awardEUR": 7950,
+      "status": "awarded",
+      "ram": "~9.5GB",
+      "time": "~49.5h"
+    },
+    {
+      "author": "Ibrahim Marcouch & Kaido Orav",
+      "date": "2026-06-26",
+      "program": "cmix-lex",
+      "totalBytes": 109671639,
+      "compressionFactor": 9.11,
+      "bpc": 0.877,
+      "improvementPercent": 1.01,
+      "awardEUR": 5050,
+      "status": "awarded",
+      "ram": "~10GB",
+      "time": "~50h"
+    },
+    {
+      "author": "David Freelan",
+      "date": "2026-07-19",
+      "program": "cmix-obias",
+      "totalBytes": 108521870,
+      "compressionFactor": 9.21,
+      "bpc": 0.868,
+      "improvementPercent": 1.05,
+      "awardEUR": 5240,
+      "status": "awarded",
+      "ram": "~10GB",
+      "time": "~50h"
+    },
+    {
+      "author": "Vladimir Ivanov",
+      "date": "2026-07-24",
+      "program": "fx2-cmix-T",
+      "totalBytes": 100424672,
+      "compressionFactor": 9.96,
+      "bpc": 0.803,
+      "improvementPercent": 7.46,
+      "awardEUR": 37300,
+      "status": "current record",
+      "ram": "~10GB",
+      "time": "~50h"
+    }
+  ],
+  "enwik8Records": [
+    {
+      "author": "Matt Mahoney",
+      "date": "2006-03-24",
+      "program": "paq8f -7",
+      "totalBytes": 18324887,
+      "compressionFactor": 5.46,
+      "status": "pre-prize baseline",
+      "awardEUR": 0
+    },
+    {
+      "author": "Alexander Rhatushnyak",
+      "date": "2006-09-25",
+      "program": "paq8hp5 -7",
+      "totalBytes": 17073018,
+      "compressionFactor": 5.86,
+      "status": "first award",
+      "awardEUR": 3416
+    },
+    {
+      "author": "Alexander Rhatushnyak",
+      "date": "2007-05-14",
+      "program": "paq8hp12 -7",
+      "totalBytes": 16481655,
+      "compressionFactor": 6.07,
+      "status": "second award",
+      "awardEUR": 1732
+    },
+    {
+      "author": "Alexander Rhatushnyak",
+      "date": "2009-05-23",
+      "program": "decomp8",
+      "totalBytes": 15949688,
+      "compressionFactor": 6.27,
+      "status": "third award",
+      "awardEUR": 1614
+    },
+    {
+      "author": "Alexander Rhatushnyak",
+      "date": "2017-11-04",
+      "program": "phda9",
+      "totalBytes": 15284944,
+      "compressionFactor": 6.54,
+      "status": "fourth award",
+      "awardEUR": 2175
+    }
+  ]
+}
