@@ -1,6 +1,6 @@
 # Task 01-01 — Streaming XML/MediaWiki lexer
 
-- **Topic:** 01-preprocessor · **Phase:** 1 · **Status:** planned
+- **Topic:** 01-preprocessor · **Phase:** 1 · **Status:** done
 - **Depends on:** 00-02, 00-04 · **Enables:** 01-02
 
 ## Objective

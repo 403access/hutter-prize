@@ -1,11 +1,10 @@
 //! `hp-pre` — structure and knowledge decomposition.
 //!
-//! Owns the streaming XML/MediaWiki lexer (task 01-01), the wikitext AST
-//! builder (01-02), the SPO knowledge-graph extractor (01-03) and the
-//! canonicalisation / exact-patch stream (01-04).
-//!
-//! The crate is a placeholder in milestone M0; the deterministic I/O it will
-//! build on lands in `hp-core` first.
+//! Milestone M1 starts with the streaming XML/MediaWiki lexer.
+
+pub mod xml;
+
+pub use xml::{TokenKind, XmlLexer, XmlToken, is_mediawiki_xml, tag_name, tokenize};
 
 /// Canonical crate identifier.
 pub const CRATE_NAME: &str = "hp-pre";
