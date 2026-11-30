@@ -1,6 +1,6 @@
 # Task 03-03 — Context mixer
 
-- **Topic:** 03-neuro-symbolic-mixer · **Phase:** 3 · **Status:** planned
+- **Topic:** 03-neuro-symbolic-mixer · **Phase:** 3 · **Status:** done
 - **Depends on:** 03-01, 03-02 · **Enables:** 03-04
 
 ## Objective
