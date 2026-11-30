@@ -8,7 +8,7 @@ describe('RoadmapView', () => {
     render(<RoadmapView />)
 
     expect(screen.getByText('Foundations & Deterministic Core')).toBeInTheDocument()
-    expect(screen.getByText('1/24 tasks done')).toBeInTheDocument()
+    expect(screen.getByText('24/24 tasks done')).toBeInTheDocument()
     expect(screen.getByText('Select a task to inspect its dependencies and outputs.')).toBeInTheDocument()
 
     // Phase 0 is expanded by default.
