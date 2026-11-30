@@ -1,6 +1,6 @@
 # Task 04-03 — Stream stitcher & byte-exact reconstruction
 
-- **Topic:** 04-container-decoder · **Phase:** 4 · **Status:** planned
+- **Topic:** 04-container-decoder · **Phase:** 4 · **Status:** done
 - **Depends on:** 04-02, 01-04 · **Enables:** 05-01
 
 ## Objective

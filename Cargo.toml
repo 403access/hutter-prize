@@ -5,6 +5,7 @@ members = [
   "crates/hp-pre",
   "crates/hp-dsl",
   "crates/hp-model",
+  "crates/hp-pipeline",
   "crates/hp-cli",
 ]
 
@@ -20,10 +21,9 @@ hp-core = { path = "crates/hp-core" }
 hp-pre = { path = "crates/hp-pre" }
 hp-dsl = { path = "crates/hp-dsl" }
 hp-model = { path = "crates/hp-model" }
+hp-pipeline = { path = "crates/hp-pipeline" }
 hp-cli = { path = "crates/hp-cli" }
 
-# Deterministic release profile: no codegen parallelism, no incremental state,
-# no debug paths or symbols embedded in the shipped binary.
 [profile.release]
 opt-level = 3
 lto = "fat"
@@ -33,8 +33,6 @@ debug = false
 strip = "symbols"
 incremental = false
 
-# Keep local debug builds deterministic too, so repro checks behave the same
-# whether they inspect a release or a debug artifact.
 [profile.dev]
 incremental = false
 
