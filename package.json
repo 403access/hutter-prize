@@ -6,15 +6,29 @@
     "apps/webapp",
     "apps/marketing"
   ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev:webapp": "npm run dev -w @hutter/webapp",
+    "dev:marketing": "npm run dev -w @hutter/marketing",
+    "dev:cli": "cargo run -p hp-cli --",
+    "build:native": "cargo build --release --locked",
     "build:webapp": "npm run build -w @hutter/webapp",
+    "build:marketing": "npm run build -w @hutter/marketing",
+    "build": "npm run build:native && npm run build:webapp && npm run build:marketing",
     "preview:webapp": "npm run preview -w @hutter/webapp",
+    "test:native": "cargo test --workspace --all-targets --locked",
     "test:webapp": "npm run test -w @hutter/webapp",
     "test:e2e:webapp": "npm run test:e2e -w @hutter/webapp",
-    "dev:marketing": "npm run dev -w @hutter/marketing",
-    "build:marketing": "npm run build -w @hutter/marketing",
-    "build": "npm run build:webapp && npm run build:marketing",
-    "test": "npm run test:webapp"
+    "test:e2e": "npm run test:e2e:webapp",
+    "test": "npm run test:native && npm run test:webapp",
+    "lint": "npm run lint:native",
+    "lint:native": "cargo fmt --all -- --check && cargo clippy --workspace --all-targets --locked -- -D warnings",
+    "fmt": "cargo fmt --all",
+    "repro": "node scripts/repro-build.mjs",
+    "telemetry": "node scripts/telemetry.mjs",
+    "gate:budget": "node scripts/telemetry.mjs --gate",
+    "clean": "cargo clean"
   }
 }

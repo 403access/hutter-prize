@@ -19,6 +19,13 @@ hutter-prize/
 │   ├── roadmap.md         # High-level roadmap (topics + tasks)
 │   ├── topics/            # One document per topic (phase)
 │   └── tasks/             # One document per subtask (24 tasks)
+├── crates/                # Native deterministic pipeline (Rust workspace)
+│   ├── hp-core/           # Arenas, deterministic I/O, binary codecs
+│   ├── hp-pre/            # XML/MediaWiki lexer, AST, SPO graph
+│   ├── hp-dsl/            # Pattern miner and DSL bytecode VM
+│   ├── hp-model/          # Graph priors, sequence model, mixer, rANS
+│   └── hp-cli/            # Single entry point (compress/decompress/verify/bench)
+├── scripts/               # Reproducibility + budget telemetry harnesses
 ├── apps/
 │   ├── webapp/            # Interactive pipeline explorer (React + TypeScript + Vite)
 │   ├── marketing/         # Marketing landing site (React + TypeScript + Vite)
@@ -46,9 +53,25 @@ gated against the hard RAM / CPU / size budgets.
 
 ## Quick start
 
+Prerequisites: **Rust 1.99.1** (pinned by `rust-toolchain.toml`) and **Node 22+**
+(pinned by `.nvmrc`).
+
 ```bash
-# Interactive web app (React + TypeScript)
+# Install JS workspaces
 npm install
+
+# Native pipeline (deterministic Rust workspace)
+npm run build:native      # release build of every crate
+npm run test:native       # unit tests
+npm run lint              # rustfmt + clippy
+npm run repro             # two clean builds → identical binary
+npm run telemetry         # size / RSS / CPU report + budget gate
+npm run dev:cli -- help
+
+# Everything (native + webapp + marketing)
+npm run build
+
+# Interactive web app (React + TypeScript)
 npm run dev:webapp
 
 # Tests (unit + component + e2e)

@@ -108,7 +108,7 @@ export const tasks: Task[] = [
     topicId: '00-foundations',
     phase: 0,
     title: 'Repository, toolchain & deterministic build',
-    status: 'planned',
+    status: 'done',
     dependsOn: [],
     enables: ['00-02', '00-03'],
     summary: 'Monorepo + reproducible, bit-identical toolchain and CI.',

@@ -1,0 +1,11 @@
+[package]
+name = "hp-pre"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+repository.workspace = true
+description = "Streaming XML/MediaWiki pre-processor, wikitext AST and SPO graph"
+
+[dependencies]
+hp-core.workspace = true

@@ -1,0 +1,42 @@
+[workspace]
+resolver = "3"
+members = [
+  "crates/hp-core",
+  "crates/hp-pre",
+  "crates/hp-dsl",
+  "crates/hp-model",
+  "crates/hp-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+repository = "https://github.com/403access/hutter-prize"
+
+[workspace.dependencies]
+hp-core = { path = "crates/hp-core" }
+hp-pre = { path = "crates/hp-pre" }
+hp-dsl = { path = "crates/hp-dsl" }
+hp-model = { path = "crates/hp-model" }
+hp-cli = { path = "crates/hp-cli" }
+
+# Deterministic release profile: no codegen parallelism, no incremental state,
+# no debug paths or symbols embedded in the shipped binary.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = false
+strip = "symbols"
+incremental = false
+
+# Keep local debug builds deterministic too, so repro checks behave the same
+# whether they inspect a release or a debug artifact.
+[profile.dev]
+incremental = false
+
+[profile.test]
+incremental = false

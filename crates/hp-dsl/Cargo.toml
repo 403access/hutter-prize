@@ -1,0 +1,11 @@
+[package]
+name = "hp-dsl"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+repository.workspace = true
+description = "Regular-pattern miner, DSL bytecode VM and emission cost model"
+
+[dependencies]
+hp-core.workspace = true

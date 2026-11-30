@@ -6,6 +6,68 @@ on:
   pull_request:
 
 jobs:
+  native:
+    name: Native — ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.99.1
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Format check
+        run: cargo fmt --all -- --check
+
+      - name: Clippy (deny warnings)
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Native unit tests
+        run: cargo test --workspace --all-targets --locked
+
+      - name: Build native release
+        run: cargo build --release --locked
+
+  budget:
+    name: Native — reproducibility & budget telemetry
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.99.1
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Reproducible clean build
+        run: npm run repro
+
+      - name: Telemetry & budget gate
+        run: npm run telemetry -- --json target/telemetry.json --summary "$GITHUB_STEP_SUMMARY" --gate
+
+      - name: Upload telemetry
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-telemetry
+          path: target/telemetry.json
+          retention-days: 30
+
   webapp:
     name: Webapp — build & tests
     runs-on: ubuntu-latest
