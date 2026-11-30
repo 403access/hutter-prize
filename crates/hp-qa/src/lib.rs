@@ -1,9 +1,11 @@
-//! `hp-qa` — bit-exact verification and bisection (task 05-01).
+//! `hp-qa` — verification, bisection and budget gates (tasks 05-01/05-02).
 
 pub mod bisect;
+pub mod budgets;
 pub mod roundtrip;
 
 pub use bisect::{bisect, bisect_roundtrip};
+pub use budgets::{BudgetLimits, BudgetMetrics, Violation, check_budgets};
 pub use roundtrip::{RoundtripReport, first_difference, roundtrip};
 
 /// Canonical crate identifier.

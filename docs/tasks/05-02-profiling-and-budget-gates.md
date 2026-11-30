@@ -1,6 +1,6 @@
 # Task 05-02 — Profiling & hard budget gates
 
-- **Topic:** 05-qa-gatekeeping · **Phase:** 5 · **Status:** planned
+- **Topic:** 05-qa-gatekeeping · **Phase:** 5 · **Status:** done
 - **Depends on:** 05-01 · **Enables:** 05-03
 
 ## Objective
