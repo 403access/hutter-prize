@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { hutterData } from '../data/hutterPrize'
-import LineChart from './LineChart'
+import RecordChart from './RecordChart'
 import { formatBytes, formatNumber, formatPercent, formatBpc, formatEUR } from '../lib/format'
 
 type Metric = 'bytes' | 'factor'
@@ -12,6 +12,9 @@ export default function DataView() {
   const chartData = enwik9Records.map((r) => ({
     label: r.date.slice(2),
     value: metric === 'bytes' ? r.totalBytes : r.compressionFactor,
+    author: r.author,
+    program: r.program,
+    date: r.date,
   }))
 
   const reference =
@@ -83,10 +86,10 @@ export default function DataView() {
             </button>
           </div>
           <h2>enwik9 record progression (2019–2026)</h2>
-          <LineChart
+          <RecordChart
             data={chartData}
             formatValue={(n) => (metric === 'bytes' ? formatBytes(n) : `${n.toFixed(2)}×`)}
-            referenceValue={reference}
+            reference={reference}
             referenceLabel={metric === 'bytes' ? '1% target' : '1% target factor'}
             ariaLabel="Hutter Prize enwik9 record progression"
           />

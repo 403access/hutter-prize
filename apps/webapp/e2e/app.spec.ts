@@ -13,9 +13,11 @@ test('renders the app and navigates across tabs', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Data & Records' }).click()
   await expect(page.getByText('enwik9 leaderboard')).toBeVisible()
+  await expect(page.locator('.recharts-surface').first()).toBeVisible()
 
   await page.getByRole('button', { name: 'Pipeline' }).click()
   await expect(page.locator('[data-testid="stage-mix"]')).toBeVisible()
+  await expect(page.locator('.recharts-surface').first()).toBeVisible()
 })
 
 test('scenario presets update the verdict', async ({ page }) => {

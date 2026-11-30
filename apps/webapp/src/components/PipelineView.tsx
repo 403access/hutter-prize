@@ -1,17 +1,17 @@
 import { useState } from 'react'
 import { pipelineStages } from '../data/pipeline'
 import type { PipelineStage } from '../data/pipeline'
-import BarChart from './BarChart'
+import StreamChart from './StreamChart'
 
 const FLOW_GROUPS = ['input', 'encode', 'container', 'decode']
 
 const STREAM_BREAKDOWN = [
-  { label: 'Stream 0 — Symbol & Graph table', value: 12 },
-  { label: 'Stream 1 — DSL bytecode', value: 6 },
-  { label: 'Stream 2 — Meta & deltas', value: 8 },
-  { label: 'Stream 3 — AST & markup', value: 10 },
-  { label: 'Stream 4 — Prose', value: 30 },
-  { label: 'Stream 5 — Exact patches', value: 10 },
+  { name: 'Stream 0 · Graph', value: 12 },
+  { name: 'Stream 1 · DSL', value: 6 },
+  { name: 'Stream 2 · Meta', value: 8 },
+  { name: 'Stream 3 · AST', value: 10 },
+  { name: 'Stream 4 · Prose', value: 30 },
+  { name: 'Stream 5 · Patches', value: 10 },
 ]
 
 const GROUP_BADGE: Record<string, string> = {
@@ -90,11 +90,7 @@ export default function PipelineView() {
 
         <div className="card">
           <h2>archive.hp stream breakdown (illustrative)</h2>
-          <BarChart
-            data={STREAM_BREAKDOWN}
-            formatValue={(n) => `${n} MB`}
-            ariaLabel="Illustrative archive.hp stream sizes"
-          />
+          <StreamChart data={STREAM_BREAKDOWN} ariaLabel="Illustrative archive.hp stream sizes" />
           <p className="muted" style={{ fontSize: '0.76rem', marginTop: 8 }}>
             Total ≈ 76 MB across six entropy-coded streams + header/TOC/footer.
           </p>
