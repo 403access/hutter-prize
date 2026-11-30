@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { hutterData } from '../data/hutterPrize'
 import RecordChart from './RecordChart'
+import RecentRecords from './RecentRecords'
 import { formatBytes, formatNumber, formatPercent, formatBpc, formatEUR } from '../lib/format'
 
 type Metric = 'bytes' | 'factor'
@@ -24,6 +25,8 @@ export default function DataView() {
 
   return (
     <div className="grid">
+      <RecentRecords />
+
       <div className="stat-grid">
         <div className="stat-card">
           <div className="label">Current record</div>

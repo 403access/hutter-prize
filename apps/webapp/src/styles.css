@@ -626,6 +626,94 @@ tr.current {
   color: var(--danger);
 }
 
+/* Recent records */
+.recent-grid {
+  margin-top: 4px;
+  margin-bottom: 16px;
+}
+
+.recent-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  text-align: left;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.recent-card:hover {
+  background: var(--panel-hover);
+  border-color: var(--accent);
+}
+
+.recent-card.active {
+  border-color: var(--accent);
+  background: var(--panel-hover);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+
+.recent-rank {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.recent-program {
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.recent-author {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.recent-size {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--encode);
+  font-variant-numeric: tabular-nums;
+}
+
+.recent-date {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.recent-detail {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+.recent-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 2px;
+}
+
+.recent-detail-head h3 {
+  font-size: 1.05rem;
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.recent-detail-meta {
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin-bottom: 14px;
+}
+
 /* Charts */
 .chart {
   width: 100%;
