@@ -19,6 +19,10 @@ export default function ScenarioView() {
   const pickOption = (slotId: string, optionId: string) =>
     setSelection((s) => ({ ...s, [slotId]: optionId }))
 
+  const isActivePreset = (preset: (typeof scenarioPresets)[number]) =>
+    Object.keys(preset.selection).every((key) => preset.selection[key] === selection[key]) &&
+    Object.keys(selection).every((key) => key in preset.selection)
+
   const verdict = result.beatsOnePercent
     ? 'win'
     : result.beatsRecord
@@ -32,7 +36,7 @@ export default function ScenarioView() {
       : 'Does not beat the record'
 
   return (
-    <div className="grid grid-2" style={{ alignItems: 'start' }}>
+    <div className="split-layout">
       <div className="card">
         <h2>Pipeline presets</h2>
         <p className="muted" style={{ fontSize: '0.8rem' }}>
@@ -42,9 +46,10 @@ export default function ScenarioView() {
           {scenarioPresets.map((p) => (
             <button
               key={p.id}
-              className="chip"
+              className={`chip ${isActivePreset(p) ? 'active' : ''}`}
               onClick={() => applyPreset(p.id)}
               title={p.description}
+              aria-pressed={isActivePreset(p)}
             >
               {p.label}
             </button>
@@ -80,7 +85,7 @@ export default function ScenarioView() {
         })}
       </div>
 
-      <aside className="card" style={{ position: 'sticky', top: 80 }}>
+      <aside className="card side-panel">
         <h2>Scenario estimate</h2>
         <div className={`verdict ${verdict}`}>{verdictText}</div>
 

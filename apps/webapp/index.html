@@ -8,6 +8,22 @@
       content="Interactive Hutter Prize pipeline explorer — neuro-symbolic lossless compression of enwik9."
     />
     <title>Hutter Prize — Pipeline Explorer</title>
+    <script>
+      // Apply the saved (or system) theme before first paint to avoid a flash.
+      ;(function () {
+        try {
+          var stored = localStorage.getItem('hutter-prize-theme')
+          var theme =
+            stored === 'paper' || stored === 'midnight'
+              ? stored
+              : window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'paper'
+                : 'midnight'
+          document.documentElement.dataset.theme = theme
+          document.documentElement.style.colorScheme = theme === 'paper' ? 'light' : 'dark'
+        } catch (error) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

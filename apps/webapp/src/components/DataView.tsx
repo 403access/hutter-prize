@@ -72,7 +72,7 @@ export default function DataView() {
         </div>
       </div>
 
-      <div className="grid grid-2">
+      <div className="grid grid-2 overview-split">
         <div className="card">
           <div className="filter-row" style={{ marginBottom: 8 }}>
             <button

@@ -32,7 +32,7 @@ export default function RoadmapView() {
   const toggle = (id: string) => setExpanded((e) => ({ ...e, [id]: !e[id] }))
 
   return (
-    <div className="grid grid-2" style={{ alignItems: 'start' }}>
+    <div className="split-layout">
       <div>
         <div className="filter-row">
           {FILTERS.map((f) => (
@@ -98,7 +98,7 @@ export default function RoadmapView() {
         })}
       </div>
 
-      <aside className="card" style={{ position: 'sticky', top: 80 }}>
+      <aside className="card side-panel">
         <h2>Task details</h2>
         {selected ? (
           <div>

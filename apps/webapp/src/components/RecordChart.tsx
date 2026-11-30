@@ -8,6 +8,7 @@ import {
   Line,
   ReferenceLine,
 } from 'recharts'
+import { useTheme } from '../theme'
 
 export interface RecordDatum {
   label: string
@@ -54,6 +55,7 @@ export default function RecordChart({
   formatValue,
   ariaLabel,
 }: RecordChartProps) {
+  const { chart } = useTheme()
   const values = data.map((d) => d.value)
   const lo = Math.min(...values, reference)
   const hi = Math.max(...values, reference)
@@ -64,22 +66,32 @@ export default function RecordChart({
     <div className="chart-frame" role="img" aria-label={ariaLabel}>
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 16, right: 20, bottom: 4, left: 8 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-          <XAxis dataKey="label" tick={{ fill: '#94a3b8', fontSize: 11 }} />
+          <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} vertical={false} />
+          <XAxis
+            dataKey="label"
+            tick={{ fill: chart.axis, fontSize: 11 }}
+            axisLine={{ stroke: chart.grid }}
+            tickLine={false}
+          />
           <YAxis
             domain={domain}
             width={90}
-            tick={{ fill: '#94a3b8', fontSize: 11 }}
+            tick={{ fill: chart.axis, fontSize: 11 }}
             tickFormatter={(v: number) => formatValue(v)}
+            axisLine={false}
+            tickLine={false}
           />
-          <Tooltip content={<ChartTooltip formatValue={formatValue} />} />
+          <Tooltip
+            content={<ChartTooltip formatValue={formatValue} />}
+            cursor={{ stroke: chart.grid }}
+          />
           <ReferenceLine
             y={reference}
-            stroke="#f87171"
+            stroke={chart.danger}
             strokeDasharray="5 4"
             label={{
               value: referenceLabel,
-              fill: '#f87171',
+              fill: chart.danger,
               position: 'insideTopRight',
               fontSize: 11,
             }}
@@ -87,9 +99,9 @@ export default function RecordChart({
           <Line
             type="monotone"
             dataKey="value"
-            stroke="#38bdf8"
+            stroke={chart.accent}
             strokeWidth={2.5}
-            dot={{ r: 4, fill: '#38bdf8', strokeWidth: 0 }}
+            dot={{ r: 4, fill: chart.accent, strokeWidth: 0 }}
             activeDot={{ r: 6 }}
             isAnimationActive={false}
           />

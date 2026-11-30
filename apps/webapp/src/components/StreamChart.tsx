@@ -7,6 +7,7 @@ import {
   Tooltip,
   CartesianGrid,
 } from 'recharts'
+import { useTheme } from '../theme'
 
 export interface StreamDatum {
   name: string
@@ -19,23 +20,47 @@ interface StreamChartProps {
 }
 
 export default function StreamChart({ data, ariaLabel }: StreamChartProps) {
+  const { chart } = useTheme()
+
+  const tooltipStyle = {
+    background: 'var(--surface)',
+    border: '1px solid var(--border)',
+    borderRadius: 10,
+    color: 'var(--text)',
+  }
+
   return (
-    <div className="chart-frame" role="img" aria-label={ariaLabel} style={{ height: 260 }}>
+    <div className="chart-frame chart-frame-sm" role="img" aria-label={ariaLabel}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart layout="vertical" data={data} margin={{ top: 8, right: 24, bottom: 8, left: 8 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#334155" horizontal={false} />
-          <XAxis type="number" tick={{ fill: '#94a3b8', fontSize: 11 }} unit=" MB" />
+          <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} horizontal={false} />
+          <XAxis
+            type="number"
+            tick={{ fill: chart.axis, fontSize: 11 }}
+            axisLine={{ stroke: chart.grid }}
+            tickLine={false}
+            unit=" MB"
+          />
           <YAxis
             type="category"
             dataKey="name"
-            width={128}
-            tick={{ fill: '#cbd5e1', fontSize: 11 }}
+            width={140}
+            tick={{ fill: chart.text, fontSize: 11 }}
+            axisLine={false}
+            tickLine={false}
           />
           <Tooltip
-            cursor={{ fill: 'rgba(56, 189, 248, 0.08)' }}
+            cursor={{ fill: chart.cursor }}
+            contentStyle={tooltipStyle}
+            itemStyle={{ color: 'var(--text)' }}
             formatter={(v) => [`${v} MB`, 'size']}
           />
-          <Bar dataKey="value" fill="#38bdf8" radius={[0, 4, 4, 0]} isAnimationActive={false} />
+          <Bar
+            dataKey="value"
+            fill={chart.accent}
+            radius={[0, 5, 5, 0]}
+            isAnimationActive={false}
+          />
         </BarChart>
       </ResponsiveContainer>
     </div>

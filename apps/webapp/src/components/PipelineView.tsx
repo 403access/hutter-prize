@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { pipelineStages } from '../data/pipeline'
 import type { PipelineStage } from '../data/pipeline'
 import StreamChart from './StreamChart'
@@ -60,11 +60,17 @@ export default function PipelineView() {
         </p>
         <div className="pipeline-flow">
           {flowStages.map((stage, i) => (
-            <div key={stage.id} style={{ display: 'flex', alignItems: 'stretch', gap: 8 }}>
-              {i > 0 && <div className="pipeline-arrow">→</div>}
-              <div
+            <Fragment key={stage.id}>
+              {i > 0 && (
+                <div className="pipeline-arrow" aria-hidden="true">
+                  →
+                </div>
+              )}
+              <button
+                type="button"
                 className={`pipeline-node ${selectedId === stage.id ? 'selected' : ''}`}
                 onClick={() => setSelectedId(stage.id)}
+                aria-pressed={selectedId === stage.id}
                 data-testid={`stage-${stage.id}`}
               >
                 <span className={`badge ${GROUP_BADGE[stage.group]}`}>{stage.module}</span>
@@ -72,8 +78,8 @@ export default function PipelineView() {
                 <div className="size-flow">
                   {stage.inputSizeMB} MB <span className="arrow">→</span> {stage.outputSizeMB} MB
                 </div>
-              </div>
-            </div>
+              </button>
+            </Fragment>
           ))}
         </div>
       </div>
@@ -98,7 +104,7 @@ export default function PipelineView() {
       </div>
 
       {qaStage && (
-        <div className="card" style={{ borderColor: 'rgba(251,191,36,0.4)' }}>
+        <div className="card card-qa">
           <StageDetail stage={qaStage} />
         </div>
       )}

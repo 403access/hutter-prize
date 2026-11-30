@@ -3,6 +3,7 @@ import RoadmapView from './components/RoadmapView'
 import DataView from './components/DataView'
 import PipelineView from './components/PipelineView'
 import ScenarioView from './components/ScenarioView'
+import ThemeSelect from './components/ThemeSelect'
 import { hutterData } from './data/hutterPrize'
 import { formatNumber } from './lib/format'
 
@@ -29,12 +30,15 @@ export default function App() {
               Neuro-symbolic lossless compression of <code>enwik9</code> (1,000,000,000 bytes)
             </p>
           </div>
-          <div className="record-pill" title="Current official record">
-            <span className="record-label">Record</span>
-            <span className="record-value">{formatNumber(record.totalBytes)} B</span>
-            <span className="record-meta">
-              {record.author} · {record.program} · {record.date}
-            </span>
+          <div className="header-actions">
+            <div className="record-pill" title="Current official record">
+              <span className="record-label">Record</span>
+              <span className="record-value">{formatNumber(record.totalBytes)} B</span>
+              <span className="record-meta">
+                {record.author} · {record.program} · {record.date}
+              </span>
+            </div>
+            <ThemeSelect />
           </div>
         </div>
       </header>
