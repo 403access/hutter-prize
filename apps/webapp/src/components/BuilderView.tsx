@@ -26,6 +26,8 @@ import { edgePath, fitNodesViewport, overviewViewport, zoomAtPoint } from '../li
 import ComponentPalette, { type CategoryFilter } from './builder/ComponentPalette'
 import InspectorPanel, { type InspectorConnection } from './builder/InspectorPanel'
 import BuilderTemplates from './builder/BuilderTemplates'
+import WinnerResearchSidebar from './builder/WinnerResearchSidebar'
+import { getWinnerResearch } from '../data/winnerResearch'
 
 type DragState =
   | {
@@ -56,6 +58,9 @@ export default function BuilderView() {
   const [category, setCategory] = useState<CategoryFilter>('all')
   const [dragMode, setDragMode] = useState<'pan' | 'node' | null>(null)
   const [activeTemplateId, setActiveTemplateId] = useState(builderTemplates[0].id)
+  const [researchCollapsed, setResearchCollapsed] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 1360,
+  )
 
   const canvasRef = useRef<HTMLDivElement | null>(null)
   const dragRef = useRef<DragState | null>(null)
@@ -68,6 +73,8 @@ export default function BuilderView() {
   const selectedDef = selectedNode ? (builderComponentMap[selectedNode.defId] ?? null) : null
   const activeTemplate =
     builderTemplates.find((template) => template.id === activeTemplateId) ?? builderTemplates[0]
+  const activeResearch =
+    activeTemplate.kind === 'winner' ? getWinnerResearch(activeTemplate.program) : null
 
   const incoming = useMemo<InspectorConnection[]>(() => {
     if (!selectedNode) return []
@@ -382,7 +389,10 @@ export default function BuilderView() {
 
   return (
     <>
-      <div className="builder-view" data-testid="builder-view">
+      <div
+        className={`builder-view ${researchCollapsed ? 'research-collapsed' : ''}`}
+        data-testid="builder-view"
+      >
         <ComponentPalette
           query={query}
           onQueryChange={setQuery}
@@ -615,6 +625,13 @@ export default function BuilderView() {
           onDeleteNode={() => {
             if (selectedNode) removeNodeById(selectedNode.id)
           }}
+        />
+
+        <WinnerResearchSidebar
+          template={activeTemplate}
+          research={activeResearch}
+          collapsed={researchCollapsed}
+          onToggle={() => setResearchCollapsed((collapsed) => !collapsed)}
         />
       </div>
 
