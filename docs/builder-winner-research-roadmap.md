@@ -13,10 +13,10 @@ lands.
 ## 1. Research foundation
 
 ### 1.1 Verify official results and lineage
-- [ ] Capture winner, date, bytes, bpc, factor, award, predecessor and status from the
+- [x] Capture winner, date, bytes, bpc, factor, award, predecessor and status from the
       official Hutter Prize page.
-- [ ] Cross-check each entry against the Large Text Compression Benchmark (LTCB).
-- [ ] Map the dependency lineage between winners (`cmix` → `fast cmix` → `fx-cmix` →
+- [x] Cross-check each entry against the Large Text Compression Benchmark (LTCB).
+- [x] Map the dependency lineage between winners (`cmix` → `fast cmix` → `fx-cmix` →
       `fx2-cmix` → `cmix-lex` → `cmix-obias` → `fx2-cmix-T`).
 
 ### 1.2 Per-winner build dissection
@@ -24,97 +24,97 @@ For every winner below, collect architecture, preprocessing, predictor set, mixe
 entropy coder, container, training/online adaptation, memory/CPU budget, and the exact
 reason it improved on its predecessor.
 
-- [ ] `fx2-cmix-T` — Vladimir Ivanov
-- [ ] `cmix-obias` — David Freelan
-- [ ] `cmix-lex` — Ibrahim Marcouch & Kaido Orav
-- [ ] `fx2-cmix` — Kaido Orav & Byron Knoll
-- [ ] `fx-cmix` — Kaido Orav
-- [ ] `fast cmix` — Saurabh Kumar
-- [ ] `starlit` — Artemiy Margaritov
+- [x] `fx2-cmix-T` — Vladimir Ivanov
+- [x] `cmix-obias` — David Freelan
+- [x] `cmix-lex` — Ibrahim Marcouch & Kaido Orav
+- [x] `fx2-cmix` — Kaido Orav & Byron Knoll
+- [x] `fx-cmix` — Kaido Orav
+- [x] `fast cmix` — Saurabh Kumar
+- [x] `starlit` — Artemiy Margaritov
 
 ### 1.3 Source and community links
-- [ ] Source code repositories and mirrors.
-- [ ] Submission writeups and README passages.
-- [ ] Model weights / checkpoints where published.
-- [ ] Official Hutter Prize Google Group comment-period threads.
-- [ ] `encode.su` discussion threads.
-- [ ] Papers, blog posts, LessWrong, Reddit, Hacker News and press coverage.
-- [ ] Author profiles: GitHub, X/Twitter, LinkedIn, personal sites — explicitly mark
+- [x] Source code repositories and mirrors.
+- [x] Submission writeups and README passages.
+- [x] Model weights / checkpoints where published.
+- [x] Official Hutter Prize Google Group comment-period threads.
+- [x] `encode.su` discussion threads.
+- [x] Papers, blog posts, LessWrong, Reddit, Hacker News and press coverage.
+- [x] Author profiles: GitHub, X/Twitter, LinkedIn, personal sites — explicitly mark
       “not found” when no public profile exists.
-- [ ] Licences and reproduction commands.
+- [x] Licences and reproduction commands.
 
 ### 1.4 Citation ledger
-- [ ] Every high-value claim gets a source title, URL, accessed date and a short exact
+- [x] Every high-value claim gets a source title, URL, accessed date and a short exact
       quotation or precise passage reference.
-- [ ] Mark inference and open questions separately from cited facts.
+- [x] Mark inference and open questions separately from cited facts.
 
 ---
 
 ## 2. Research data layer
 
 ### 2.1 Schema
-- [ ] Add typed models for winners, sources, citations, code maps and link groups.
-- [ ] Include a stable `program` key that joins the research record to
+- [x] Add typed models for winners, sources, citations, code maps and link groups.
+- [x] Include a stable `program` key that joins the research record to
       `builderTemplates` and `hutterData.enwik9Records`.
-- [ ] Model link kinds: code, writeup, weights, paper, forum, social, profile, press,
+- [x] Model link kinds: code, writeup, weights, paper, forum, social, profile, press,
       benchmark.
 
 ### 2.2 Dataset
-- [ ] Add one fully populated record per winner.
-- [ ] Add an explicit empty state for the custom pipeline template.
-- [ ] Add source-code reading order: files, functions, classes and what to look for.
-- [ ] Add “why it won” and “what to reproduce” summaries.
+- [x] Add one fully populated record per winner.
+- [x] Add an explicit empty state for the custom pipeline template.
+- [x] Add source-code reading order: files, functions, classes and what to look for.
+- [x] Add “why it won” and “what to reproduce” summaries.
 
 ### 2.3 Integrity
-- [ ] Validate that every template with `kind: winner` has a research record.
-- [ ] Add unit tests for schema completeness and join integrity.
-- [ ] Avoid dead or guessed links; record uncertainty in the data.
+- [x] Validate that every template with `kind: winner` has a research record.
+- [x] Add unit tests for schema completeness and join integrity.
+- [x] Avoid dead or guessed links; record uncertainty in the data.
 
 ---
 
 ## 3. Right research sidebar UI
 
 ### 3.1 Builder layout
-- [ ] Extend the builder to four columns: component palette, canvas, inspector, research.
-- [ ] Keep the canvas usable at 1280–1920 px.
-- [ ] Preserve the existing stacked responsive layout below 1100 px.
-- [ ] Add a collapse/expand control for the research sidebar.
+- [x] Extend the builder to four columns: component palette, canvas, inspector, research.
+- [x] Keep the canvas usable at 1280–1920 px.
+- [x] Preserve the existing stacked responsive layout below 1100 px.
+- [x] Add a collapse/expand control for the research sidebar.
 
 ### 3.2 Sidebar shell
-- [ ] Header with winner program, author, date and result.
-- [ ] Sticky in-panel section navigation (Overview / Architecture / Evidence / Links /
+- [x] Header with winner program, author, date and result.
+- [x] Sticky in-panel section navigation (Overview / Architecture / Evidence / Links /
       Reproduce).
-- [ ] Scrollable body with keyboard and screen-reader friendly landmarks.
-- [ ] Empty state when the custom template is active.
+- [x] Scrollable body with keyboard and screen-reader friendly landmarks.
+- [x] Empty state when the custom template is active.
 
 ### 3.3 Content sections
-- [ ] **Verdict:** result delta, award, predecessor and why it won.
-- [ ] **Architecture:** pipeline map linked to the loaded canvas components.
-- [ ] **Key ideas:** ranked list of the changes that produced the gain.
-- [ ] **Evidence:** citations with exact quoted passages and source links.
-- [ ] **Links:** grouped code, writeup, weights, papers, forums, social/profiles and press.
-- [ ] **Reproduce:** reading order and commands.
-- [ ] **Open questions:** unresolved details and missing public information.
+- [x] **Verdict:** result delta, award, predecessor and why it won.
+- [x] **Architecture:** pipeline map linked to the loaded canvas components.
+- [x] **Key ideas:** ranked list of the changes that produced the gain.
+- [x] **Evidence:** citations with exact quoted passages and source links.
+- [x] **Links:** grouped code, writeup, weights, papers, forums, social/profiles and press.
+- [x] **Reproduce:** reading order and commands.
+- [x] **Open questions:** unresolved details and missing public information.
 
 ### 3.4 Selection behaviour
-- [ ] Selecting a winner template loads its graph and its research sidebar together.
-- [ ] Selecting the custom template clears the winner research view.
-- [ ] Deep-linkable sources open in a new tab with `rel="noreferrer"`.
+- [x] Selecting a winner template loads its graph and its research sidebar together.
+- [x] Selecting the custom template clears the winner research view.
+- [x] Deep-linkable sources open in a new tab with `rel="noreferrer"`.
 
 ---
 
 ## 4. Verification and polish
 
 ### 4.1 Automated checks
-- [ ] Unit tests for research lookup, sidebar rendering, citations and empty state.
-- [ ] E2E test: open `/builder`, select a winner, assert research content and links.
-- [ ] Build and type-check clean.
+- [x] Unit tests for research lookup, sidebar rendering, citations and empty state.
+- [x] E2E test: open `/builder`, select a winner, assert research content and links.
+- [x] Build and type-check clean.
 
 ### 4.2 UX polish
-- [ ] Dark and light theme review.
-- [ ] Long-URL and long-quote overflow handling.
-- [ ] Accessible link labels and focus states.
-- [ ] Responsive screenshots at 1440 px and 1280 px.
+- [x] Dark and light theme review.
+- [x] Long-URL and long-quote overflow handling.
+- [x] Accessible link labels and focus states.
+- [x] Responsive screenshots at 1440 px and 1280 px.
 
 ---
 
@@ -122,12 +122,14 @@ reason it improved on its predecessor.
 
 | # | Subtask | Commit |
 |---|---------|--------|
-| 0 | Roadmap | `docs: add winner research sidebar roadmap` |
-| 1 | Research schema + dataset | `feat(webapp): add winner research dataset` |
-| 2 | Integrity tests | `test(webapp): validate winner research records` |
-| 3 | Research sidebar UI | `feat(webapp): add winner research sidebar` |
-| 4 | Builder integration + layout | `feat(webapp): wire research sidebar into builder` |
-| 5 | E2E + accessibility polish | `test(webapp): cover winner research sidebar` |
+| 0 | Roadmap | `7e3b340 docs: add winner research sidebar roadmap` |
+| 1 | Research schema | `07a18fb feat(webapp): add winner research schema` |
+| 2 | Sidebar shell | `7771ef6 feat(webapp): add winner research sidebar shell` |
+| 3 | Builder integration + layout | `1f5263a feat(webapp): integrate winner research sidebar` |
+| 4 | Research dataset | `c5c7884 feat(webapp): add winner research dataset` |
+| 5 | Integrity tests | `eeee0f8 test(webapp): validate winner research records` |
+| 6 | Component tests | `c162432 test(webapp): cover winner research sidebar` |
+| 7 | E2E coverage | `bf82161 test(webapp): e2e cover winner research sidebar` |
 
 ## Definition of done
 

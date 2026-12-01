@@ -145,12 +145,34 @@ export default function WinnerResearchSidebar({
         </button>
       </header>
 
+      {research ? (
+        <nav className="builder-research-jump" aria-label="Research sections">
+          {[
+            ['summary', 'Summary'],
+            ['architecture', 'Build'],
+            ['ideas', 'Ideas'],
+            ['evidence', 'Evidence'],
+            ['links', 'Links'],
+            ['code', 'Code'],
+            ['reproduce', 'Run'],
+          ].map(([key, label]) => (
+            <a key={key} href={`#${researchAnchor(research.program, key)}`}>
+              {label}
+            </a>
+          ))}
+        </nav>
+      ) : null}
+
       <div className="builder-panel-body builder-research-body">
         {!research ? (
           <ResearchEmptyState />
         ) : (
           <>
-            <section className="builder-research-section" aria-label="Winner summary">
+            <section
+              className="builder-research-section"
+              aria-label="Winner summary"
+              id={researchAnchor(research.program, 'summary')}
+            >
               <div className="builder-research-verdict">
                 <span className="builder-research-verdict-badge">
                   Winner #{template.rank ?? '—'}

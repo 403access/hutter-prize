@@ -1265,7 +1265,7 @@ export const winnerResearch: WinnerResearch[] = [
       },
       {
         id: 'ltcb',
-        title: 'Large Text Compression Benchmark — entry #1108',
+        title: 'Large Text Compression Benchmark — fx2-cmix entry',
         url: 'https://mattmahoney.net/dc/text.html',
         quote:
           'fx2-cmix … is an update to fx-cmix and a Hutter Prize winner by Byron Knoll and Kaido Orav (Kaitz), submitted Aug. 11, 2024 and accepted Oct. 8, 2024 with a total size of 110,351,665 (self extracting archive) + 441,468 (compressor) = 110,793,128.',

@@ -68,7 +68,10 @@ test('builder loads a winner template', async ({ page }) => {
 test('builder opens the winner research dossier', async ({ page }) => {
   await page.goto('/builder')
 
-  await page.getByRole('button', { name: 'Expand winner research sidebar' }).click()
+  const expandResearch = page.getByRole('button', {
+    name: 'Expand winner research sidebar',
+  })
+  if (await expandResearch.isVisible()) await expandResearch.click()
   await page.getByTestId('builder-template-winner-cmix-lex').click()
 
   const research = page.getByTestId('builder-research')

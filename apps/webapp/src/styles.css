@@ -1112,7 +1112,7 @@ tr.current {
 .builder-view {
   display: grid;
   grid-template-columns:
-    minmax(210px, 240px) minmax(0, 1fr) minmax(220px, 250px)
+    minmax(200px, 230px) minmax(0, 1fr) minmax(210px, 240px)
     minmax(280px, 330px);
   gap: 12px;
   height: clamp(460px, calc(100dvh - 420px), 860px);
@@ -1121,7 +1121,7 @@ tr.current {
 
 .builder-view.research-collapsed {
   grid-template-columns:
-    minmax(210px, 240px) minmax(0, 1fr) minmax(220px, 250px)
+    minmax(200px, 230px) minmax(0, 1fr) minmax(210px, 240px)
     40px;
 }
 
@@ -2482,6 +2482,33 @@ tr.current {
   background: transparent;
 }
 
+.builder-research-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.builder-research-jump a {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.builder-research-jump a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .builder-research-rail-label {
   color: var(--muted);
   font-size: 0.59rem;
@@ -2499,6 +2526,7 @@ tr.current {
 .builder-research-section {
   padding: 12px 0 2px;
   border-top: 1px solid var(--border);
+  scroll-margin-top: 8px;
 }
 
 .builder-research-section:first-child {

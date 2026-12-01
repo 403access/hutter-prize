@@ -58,9 +58,7 @@ export default function BuilderView() {
   const [category, setCategory] = useState<CategoryFilter>('all')
   const [dragMode, setDragMode] = useState<'pan' | 'node' | null>(null)
   const [activeTemplateId, setActiveTemplateId] = useState(builderTemplates[0].id)
-  const [researchCollapsed, setResearchCollapsed] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth < 1360,
-  )
+  const [researchCollapsed, setResearchCollapsed] = useState(false)
 
   const canvasRef = useRef<HTMLDivElement | null>(null)
   const dragRef = useRef<DragState | null>(null)
