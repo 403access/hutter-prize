@@ -83,3 +83,28 @@ export function edgePath(from: BuilderNode, to: BuilderNode): string {
   const curve = Math.max(40, Math.abs(x2 - x1) * 0.5)
   return `M ${x1} ${y1} C ${x1 + curve} ${y1}, ${x2 - curve} ${y2}, ${x2} ${y2}`
 }
+
+/**
+ * Fit the graph when that remains readable; otherwise anchor it at the top-left
+ * at a comfortable zoom so text stays legible and the user can pan from there.
+ */
+export function overviewViewport(
+  nodes: BuilderNode[],
+  width: number,
+  height: number,
+  minReadableZoom = 0.6,
+  padding = 56,
+): Viewport | null {
+  const fit = fitNodesViewport(nodes, width, height, padding)
+  if (!fit) return null
+  if (fit.zoom >= minReadableZoom) return fit
+
+  const bounds = nodeBounds(nodes)
+  if (!bounds) return null
+  const zoom = minReadableZoom
+  return {
+    zoom,
+    x: padding - bounds.minX * zoom,
+    y: (height - bounds.contentHeight * zoom) / 2 - bounds.minY * zoom,
+  }
+}

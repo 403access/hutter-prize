@@ -1,3 +1,5 @@
+import { hutterData } from './hutterPrize'
+
 export type BuilderCategoryId = 'input' | 'preprocess' | 'model' | 'coding' | 'container' | 'qa'
 
 export interface BuilderCategory {
@@ -500,6 +502,195 @@ export const initialBuilderEdges: BuilderEdge[] = [
   { id: 'edge-mix-archive', from: 'mix', to: 'archive' },
   { id: 'edge-archive-decoder', from: 'archive', to: 'decoder' },
   { id: 'edge-decoder-qa', from: 'decoder', to: 'qa' },
+]
+
+export interface BuilderTemplate {
+  id: string
+  kind: 'custom' | 'winner'
+  name: string
+  subtitle: string
+  rank?: number
+  author?: string
+  date?: string
+  program?: string
+  totalBytes?: number
+  bpc?: number
+  compressionFactor?: number
+  nodes: BuilderNode[]
+  edges: BuilderEdge[]
+}
+
+interface WinnerGraphSpec {
+  preprocess?: string
+  predictors: string[]
+  calibrator?: string
+  mixer: string
+  coder: string
+}
+
+/**
+ * Compact four-column winner layout:
+ *   source → predictors → mixer/calibrator/coder → archive/decoder/verifier.
+ * This keeps a representative architecture visible in the canvas at once.
+ */
+function buildWinnerGraph(
+  prefix: string,
+  spec: WinnerGraphSpec,
+): { nodes: BuilderNode[]; edges: BuilderEdge[] } {
+  const nodes: BuilderNode[] = []
+  const edges: BuilderEdge[] = []
+
+  const addNode = (key: string, defId: string, x: number, y: number) => {
+    const id = `${prefix}-${key}`
+    nodes.push({
+      id,
+      defId,
+      label: builderComponentMap[defId]?.name ?? defId,
+      x,
+      y,
+    })
+    return id
+  }
+
+  const link = (from: string, to: string) => {
+    edges.push({ id: `${prefix}-edge-${edges.length + 1}`, from, to })
+  }
+
+  const raw = addNode('raw', 'enwik9-raw', 0, spec.preprocess ? 0 : 150)
+  let source = raw
+
+  if (spec.preprocess) {
+    const pre = addNode('pre', spec.preprocess, 0, 190)
+    link(raw, pre)
+    source = pre
+  }
+
+  const count = spec.predictors.length
+  const predictorIds = spec.predictors.map((defId, index) => {
+    const y = 150 + (index - (count - 1) / 2) * 150
+    const id = addNode(`p${index + 1}`, defId, 280, y)
+    link(source, id)
+    return id
+  })
+
+  const mixer = addNode('mixer', spec.mixer, 560, spec.calibrator ? 20 : 110)
+  predictorIds.forEach((id) => link(id, mixer))
+
+  let signal = mixer
+  if (spec.calibrator) {
+    signal = addNode('sse', spec.calibrator, 560, 160)
+    link(mixer, signal)
+  }
+
+  const coder = addNode('coder', spec.coder, 560, spec.calibrator ? 300 : 250)
+  link(signal, coder)
+
+  const archive = addNode('archive', 'archive-container', 840, 0)
+  const decoder = addNode('decoder', 'decoder', 840, 150)
+  const verifier = addNode('verify', 'roundtrip-verifier', 840, 300)
+
+  link(coder, archive)
+  link(archive, decoder)
+  link(decoder, verifier)
+
+  return { nodes, edges }
+}
+
+const WINNER_ARCHITECTURES: Record<string, WinnerGraphSpec> = {
+  'fx2-cmix-T': {
+    predictors: ['lz-match', 'ctw', 'byte-rnn'],
+    calibrator: 'sse-apm',
+    mixer: 'context-mixer',
+    coder: 'rans-coder',
+  },
+  'cmix-obias': {
+    predictors: ['lz-match', 'ctw'],
+    calibrator: 'sse-apm',
+    mixer: 'context-mixer',
+    coder: 'range-coder',
+  },
+  'cmix-lex': {
+    preprocess: 'xml-lexer',
+    predictors: ['lz-match', 'ctw'],
+    calibrator: 'sse-apm',
+    mixer: 'context-mixer',
+    coder: 'range-coder',
+  },
+  'fx2-cmix': {
+    predictors: ['lz-match', 'ctw'],
+    calibrator: 'sse-apm',
+    mixer: 'context-mixer',
+    coder: 'range-coder',
+  },
+  'fx-cmix': {
+    predictors: ['lz-match', 'ctw'],
+    mixer: 'context-mixer',
+    coder: 'range-coder',
+  },
+  'fast cmix': {
+    predictors: ['lz-match', 'ctw'],
+    mixer: 'context-mixer',
+    coder: 'range-coder',
+  },
+  starlit: {
+    preprocess: 'xml-lexer',
+    predictors: ['lz-match', 'ctw'],
+    mixer: 'context-mixer',
+    coder: 'range-coder',
+  },
+}
+
+const DEFAULT_WINNER_ARCHITECTURE: WinnerGraphSpec = {
+  predictors: ['lz-match', 'ctw'],
+  mixer: 'context-mixer',
+  coder: 'range-coder',
+}
+
+function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+export const customBuilderTemplate: BuilderTemplate = {
+  id: 'custom',
+  kind: 'custom',
+  name: 'Our custom pipeline',
+  subtitle: 'Neuro-symbolic design',
+  nodes: initialBuilderNodes,
+  edges: initialBuilderEdges,
+}
+
+/** Our custom template first, then every awarded record newest → oldest. */
+export const builderTemplates: BuilderTemplate[] = [
+  customBuilderTemplate,
+  ...hutterData.enwik9Records
+    .filter((record) => record.status !== 'pre-prize baseline')
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map((record, index) => {
+      const slug = slugify(record.program)
+      const graph = buildWinnerGraph(
+        `tpl-${slug}`,
+        WINNER_ARCHITECTURES[record.program] ?? DEFAULT_WINNER_ARCHITECTURE,
+      )
+      return {
+        id: `winner-${slug}`,
+        kind: 'winner' as const,
+        name: record.program,
+        subtitle: record.author,
+        rank: index + 1,
+        author: record.author,
+        date: record.date,
+        program: record.program,
+        totalBytes: record.totalBytes,
+        bpc: record.bpc,
+        compressionFactor: record.compressionFactor,
+        nodes: graph.nodes,
+        edges: graph.edges,
+      }
+    }),
 ]
 
 export function matchesComponentQuery(def: BuilderComponentDef, query: string): boolean {

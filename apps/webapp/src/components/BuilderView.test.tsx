@@ -74,6 +74,45 @@ describe('BuilderView', () => {
     expect(screen.getByTestId('builder-node-count')).toHaveTextContent('8 nodes')
   })
 
+  it('renders our custom template first, then winners descending', () => {
+    render(<BuilderView />)
+
+    const templates = within(screen.getByTestId('builder-templates'))
+    const cards = templates.getAllByRole('button', { name: /^Load template/ })
+
+    expect(cards).toHaveLength(8)
+    expect(cards[0]).toHaveAccessibleName('Load template Our custom pipeline')
+    expect(cards[0]).toHaveAttribute('aria-pressed', 'true')
+    expect(cards[1]).toHaveAccessibleName('Load template fx2-cmix-T')
+    expect(cards[2]).toHaveAccessibleName('Load template cmix-obias')
+    expect(cards[7]).toHaveAccessibleName('Load template starlit')
+  })
+
+  it('populates the canvas from the selected template', async () => {
+    const user = userEvent.setup()
+    render(<BuilderView />)
+
+    await user.click(screen.getByTestId('builder-template-winner-fx2-cmix-t'))
+
+    const canvas = within(screen.getByTestId('builder-canvas'))
+    expect(canvas.getByText('Byte-level RNN')).toBeInTheDocument()
+    expect(canvas.queryByText('Channel splitter')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('builder-node-raw')).not.toBeInTheDocument()
+    expect(screen.getByTestId('builder-template-winner-fx2-cmix-t')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByTestId('builder-node-count')).toHaveTextContent(
+      'Winner #1 · 10 nodes · 11 links',
+    )
+
+    await user.click(screen.getByTestId('builder-template-custom'))
+    expect(screen.getByTestId('builder-node-raw')).toBeInTheDocument()
+    expect(screen.getByTestId('builder-node-count')).toHaveTextContent(
+      'Custom · 7 nodes · 6 links',
+    )
+  })
+
   it('zooms the canvas from the toolbar', async () => {
     const user = userEvent.setup()
     render(<BuilderView />)

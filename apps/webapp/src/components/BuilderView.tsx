@@ -14,15 +14,18 @@ import {
   BUILDER_NODE_WIDTH,
   builderCategoryMap,
   builderComponentMap,
+  builderTemplates,
   initialBuilderEdges,
   initialBuilderNodes,
   type BuilderEdge,
   type BuilderNode,
+  type BuilderTemplate,
   type Viewport,
 } from '../data/builder'
-import { edgePath, fitNodesViewport, nodeBounds, zoomAtPoint } from '../lib/builder'
+import { edgePath, fitNodesViewport, overviewViewport, zoomAtPoint } from '../lib/builder'
 import ComponentPalette, { type CategoryFilter } from './builder/ComponentPalette'
 import InspectorPanel, { type InspectorConnection } from './builder/InspectorPanel'
+import BuilderTemplates from './builder/BuilderTemplates'
 
 type DragState =
   | {
@@ -52,6 +55,7 @@ export default function BuilderView() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<CategoryFilter>('all')
   const [dragMode, setDragMode] = useState<'pan' | 'node' | null>(null)
+  const [activeTemplateId, setActiveTemplateId] = useState(builderTemplates[0].id)
 
   const canvasRef = useRef<HTMLDivElement | null>(null)
   const dragRef = useRef<DragState | null>(null)
@@ -62,6 +66,8 @@ export default function BuilderView() {
   const nodeMap = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes])
   const selectedNode = selectedId ? (nodeMap.get(selectedId) ?? null) : null
   const selectedDef = selectedNode ? (builderComponentMap[selectedNode.defId] ?? null) : null
+  const activeTemplate =
+    builderTemplates.find((template) => template.id === activeTemplateId) ?? builderTemplates[0]
 
   const incoming = useMemo<InspectorConnection[]>(() => {
     if (!selectedNode) return []
@@ -161,23 +167,23 @@ export default function BuilderView() {
     const element = canvasRef.current
     if (!element) return
     const rect = element.getBoundingClientRect()
-    const fit = fitNodesViewport(nodes, rect.width, rect.height)
-    if (!fit) return
-
-    if (fit.zoom >= 0.6) {
-      setViewport(fit)
-      return
-    }
-
-    const bounds = nodeBounds(nodes)
-    if (!bounds) return
-    const zoom = 0.6
-    setViewport({
-      zoom,
-      x: 40 - bounds.minX * zoom,
-      y: (rect.height - bounds.contentHeight * zoom) / 2 - bounds.minY * zoom,
-    })
+    const next = overviewViewport(nodes, rect.width, rect.height)
+    if (next) setViewport(next)
   }, [nodes])
+
+  const loadTemplate = useCallback((template: BuilderTemplate) => {
+    setNodes(template.nodes.map((node) => ({ ...node })))
+    setEdges(template.edges.map((edge) => ({ ...edge })))
+    setSelectedId(null)
+    setConnectingFrom(null)
+    setActiveTemplateId(template.id)
+
+    const element = canvasRef.current
+    if (!element) return
+    const rect = element.getBoundingClientRect()
+    const next = overviewViewport(template.nodes, rect.width, rect.height)
+    if (next) setViewport(next)
+  }, [])
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -375,237 +381,248 @@ export default function BuilderView() {
   const gridSize = BUILDER_GRID * viewport.zoom
 
   return (
-    <div className="builder-view" data-testid="builder-view">
-      <ComponentPalette
-        query={query}
-        onQueryChange={setQuery}
-        category={category}
-        onCategoryChange={setCategory}
-        onAdd={handleAddComponent}
-      />
+    <>
+      <div className="builder-view" data-testid="builder-view">
+        <ComponentPalette
+          query={query}
+          onQueryChange={setQuery}
+          category={category}
+          onCategoryChange={setCategory}
+          onAdd={handleAddComponent}
+        />
 
-      <section className="builder-stage" aria-label="Pipeline builder canvas">
-        <div
-          ref={canvasRef}
-          className={`builder-canvas ${dragMode === 'pan' ? 'panning' : ''} ${
-            connectingFrom ? 'connecting' : ''
-          }`}
-          data-testid="builder-canvas"
-          onPointerDown={handleCanvasPointerDown}
-          onPointerMove={handleCanvasPointerMove}
-          onPointerUp={handleCanvasPointerUp}
-          onPointerCancel={handleCanvasPointerUp}
-          onDragOver={(event) => {
-            event.preventDefault()
-            event.dataTransfer.dropEffect = 'copy'
-          }}
-          onDrop={handleDrop}
-          style={{
-            backgroundSize: `${gridSize}px ${gridSize}px`,
-            backgroundPosition: `${viewport.x}px ${viewport.y}px`,
-          }}
-        >
+        <section className="builder-stage" aria-label="Pipeline builder canvas">
           <div
-            className="builder-world"
+            ref={canvasRef}
+            className={`builder-canvas ${dragMode === 'pan' ? 'panning' : ''} ${
+              connectingFrom ? 'connecting' : ''
+            }`}
+            data-testid="builder-canvas"
+            onPointerDown={handleCanvasPointerDown}
+            onPointerMove={handleCanvasPointerMove}
+            onPointerUp={handleCanvasPointerUp}
+            onPointerCancel={handleCanvasPointerUp}
+            onDragOver={(event) => {
+              event.preventDefault()
+              event.dataTransfer.dropEffect = 'copy'
+            }}
+            onDrop={handleDrop}
             style={{
-              transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`,
+              backgroundSize: `${gridSize}px ${gridSize}px`,
+              backgroundPosition: `${viewport.x}px ${viewport.y}px`,
             }}
           >
-            <svg
-              className="builder-edges"
-              aria-hidden="true"
+            <div
+              className="builder-world"
               style={{
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                width: 1,
-                height: 1,
-                overflow: 'visible',
-                pointerEvents: 'none',
+                transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`,
               }}
             >
-              <defs>
-                <marker
-                  id="builder-arrow"
-                  viewBox="0 0 10 10"
-                  refX="9"
-                  refY="5"
-                  markerWidth="7"
-                  markerHeight="7"
-                  orient="auto-start-reverse"
-                >
-                  <path d="M 0 0 L 10 5 L 0 10 z" className="builder-arrowhead" />
-                </marker>
-              </defs>
-              {edges.map((edge) => {
-                const from = nodeMap.get(edge.from)
-                const to = nodeMap.get(edge.to)
-                if (!from || !to) return null
-                const active = selectedId === edge.from || selectedId === edge.to
+              <svg
+                className="builder-edges"
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  top: 0,
+                  width: 1,
+                  height: 1,
+                  overflow: 'visible',
+                  pointerEvents: 'none',
+                }}
+              >
+                <defs>
+                  <marker
+                    id="builder-arrow"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse"
+                  >
+                    <path d="M 0 0 L 10 5 L 0 10 z" className="builder-arrowhead" />
+                  </marker>
+                </defs>
+                {edges.map((edge) => {
+                  const from = nodeMap.get(edge.from)
+                  const to = nodeMap.get(edge.to)
+                  if (!from || !to) return null
+                  const active = selectedId === edge.from || selectedId === edge.to
+                  return (
+                    <path
+                      key={edge.id}
+                      className={`builder-edge ${active ? 'active' : ''}`}
+                      d={edgePath(from, to)}
+                      markerEnd="url(#builder-arrow)"
+                    />
+                  )
+                })}
+              </svg>
+  
+              {nodes.map((node) => {
+                const def = builderComponentMap[node.defId]
+                if (!def) return null
+                const isSelected = selectedId === node.id
+                const isSource = connectingFrom === node.id
+                const categoryLabel = builderCategoryMap[def.category].shortLabel
                 return (
-                  <path
-                    key={edge.id}
-                    className={`builder-edge ${active ? 'active' : ''}`}
-                    d={edgePath(from, to)}
-                    markerEnd="url(#builder-arrow)"
-                  />
+                  <div
+                    key={node.id}
+                    className={`builder-node ${isSelected ? 'selected' : ''} ${
+                      isSource ? 'connecting-source' : ''
+                    }`}
+                    data-category={def.category}
+                    data-testid={`builder-node-${node.id}`}
+                    style={{ left: node.x, top: node.y }}
+                    tabIndex={0}
+                    role="group"
+                    aria-label={`Pipeline node ${node.label}`}
+                    onPointerDown={(event) => handleNodePointerDown(event, node)}
+                    onKeyDown={(event) => {
+                      if (
+                        (event.key === 'Enter' || event.key === ' ') &&
+                        event.target === event.currentTarget
+                      ) {
+                        event.preventDefault()
+                        setSelectedId(node.id)
+                      }
+                    }}
+                  >
+                    <button
+                      type="button"
+                      className="builder-port in"
+                      title="Connection input"
+                      aria-label={`Connect to ${node.label}`}
+                      onPointerDown={(event) => event.stopPropagation()}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        if (connectingFrom) connectNodes(connectingFrom, node.id)
+                      }}
+                    />
+                    <div className="builder-node-main">
+                      <span className="builder-glyph" aria-hidden="true">
+                        {def.glyph}
+                      </span>
+                      <span className="builder-node-text">
+                        <span className="builder-node-label">{node.label}</span>
+                        <span className="builder-node-module">{def.module}</span>
+                      </span>
+                    </div>
+                    <div className="builder-node-foot">
+                      <span>{categoryLabel}</span>
+                      <span>
+                        {def.ramGB} GB · {def.cpuH} h
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="builder-port out"
+                      title="Start a connection"
+                      aria-label={`Start connection from ${node.label}`}
+                      onPointerDown={(event) => event.stopPropagation()}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        setSelectedId(node.id)
+                        setConnectingFrom((current) =>
+                          current === node.id ? null : node.id,
+                        )
+                      }}
+                    />
+                  </div>
                 )
               })}
-            </svg>
-
-            {nodes.map((node) => {
-              const def = builderComponentMap[node.defId]
-              if (!def) return null
-              const isSelected = selectedId === node.id
-              const isSource = connectingFrom === node.id
-              const categoryLabel = builderCategoryMap[def.category].shortLabel
-              return (
-                <div
-                  key={node.id}
-                  className={`builder-node ${isSelected ? 'selected' : ''} ${
-                    isSource ? 'connecting-source' : ''
-                  }`}
-                  data-category={def.category}
-                  data-testid={`builder-node-${node.id}`}
-                  style={{ left: node.x, top: node.y }}
-                  tabIndex={0}
-                  role="group"
-                  aria-label={`Pipeline node ${node.label}`}
-                  onPointerDown={(event) => handleNodePointerDown(event, node)}
-                  onKeyDown={(event) => {
-                    if (
-                      (event.key === 'Enter' || event.key === ' ') &&
-                      event.target === event.currentTarget
-                    ) {
-                      event.preventDefault()
-                      setSelectedId(node.id)
-                    }
-                  }}
+            </div>
+  
+            <div className="builder-toolbar" onPointerDown={(event) => event.stopPropagation()}>
+              <div className="builder-toolbar-meta">
+                <span className="builder-toolbar-title">{activeTemplate.name}</span>
+                <span className="builder-toolbar-stats" data-testid="builder-node-count">
+                  {activeTemplate.kind === 'winner'
+                    ? `Winner #${activeTemplate.rank} · `
+                    : 'Custom · '}
+                  {nodes.length} nodes · {edges.length} links
+                </span>
+              </div>
+              <div className="builder-toolbar-buttons">
+                <button
+                  type="button"
+                  className="builder-icon-btn"
+                  onClick={() => zoomBy(1 / 1.2)}
+                  aria-label="Zoom out"
+                  title="Zoom out"
                 >
-                  <button
-                    type="button"
-                    className="builder-port in"
-                    title="Connection input"
-                    aria-label={`Connect to ${node.label}`}
-                    onPointerDown={(event) => event.stopPropagation()}
-                    onClick={(event) => {
-                      event.stopPropagation()
-                      if (connectingFrom) connectNodes(connectingFrom, node.id)
-                    }}
-                  />
-                  <div className="builder-node-main">
-                    <span className="builder-glyph" aria-hidden="true">
-                      {def.glyph}
-                    </span>
-                    <span className="builder-node-text">
-                      <span className="builder-node-label">{node.label}</span>
-                      <span className="builder-node-module">{def.module}</span>
-                    </span>
-                  </div>
-                  <div className="builder-node-foot">
-                    <span>{categoryLabel}</span>
-                    <span>
-                      {def.ramGB} GB · {def.cpuH} h
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    className="builder-port out"
-                    title="Start a connection"
-                    aria-label={`Start connection from ${node.label}`}
-                    onPointerDown={(event) => event.stopPropagation()}
-                    onClick={(event) => {
-                      event.stopPropagation()
-                      setSelectedId(node.id)
-                      setConnectingFrom((current) =>
-                        current === node.id ? null : node.id,
-                      )
-                    }}
-                  />
-                </div>
-              )
-            })}
+                  −
+                </button>
+                <span className="builder-zoom-value" data-testid="builder-zoom">
+                  {Math.round(viewport.zoom * 100)}%
+                </span>
+                <button
+                  type="button"
+                  className="builder-icon-btn"
+                  onClick={() => zoomBy(1.2)}
+                  aria-label="Zoom in"
+                  title="Zoom in"
+                >
+                  +
+                </button>
+                <span className="builder-toolbar-sep" aria-hidden="true" />
+                <button type="button" className="builder-btn" onClick={fitToContent}>
+                  Fit
+                </button>
+                <button type="button" className="builder-btn" onClick={resetView}>
+                  Reset
+                </button>
+              </div>
+            </div>
+  
+            {connectingNode ? (
+              <div className="builder-connect-banner" role="status">
+                <span>
+                  Connecting from <strong>{connectingNode.label}</strong> — click a target node.
+                </span>
+                <button type="button" onClick={() => setConnectingFrom(null)}>
+                  Cancel
+                </button>
+              </div>
+            ) : null}
+  
+            {nodes.length === 0 ? (
+              <div className="builder-canvas-empty">
+                <h3>Empty canvas</h3>
+                <p>Add components from the left sidebar to start building a pipeline.</p>
+              </div>
+            ) : null}
+  
+            <p className="builder-hint">
+              Drag background to pan · Scroll to zoom · Drag nodes to move · Esc to deselect
+            </p>
           </div>
+        </section>
 
-          <div className="builder-toolbar" onPointerDown={(event) => event.stopPropagation()}>
-            <div className="builder-toolbar-meta">
-              <span className="builder-toolbar-title">Pipeline canvas</span>
-              <span className="builder-toolbar-stats" data-testid="builder-node-count">
-                {nodes.length} nodes · {edges.length} links
-              </span>
-            </div>
-            <div className="builder-toolbar-buttons">
-              <button
-                type="button"
-                className="builder-icon-btn"
-                onClick={() => zoomBy(1 / 1.2)}
-                aria-label="Zoom out"
-                title="Zoom out"
-              >
-                −
-              </button>
-              <span className="builder-zoom-value" data-testid="builder-zoom">
-                {Math.round(viewport.zoom * 100)}%
-              </span>
-              <button
-                type="button"
-                className="builder-icon-btn"
-                onClick={() => zoomBy(1.2)}
-                aria-label="Zoom in"
-                title="Zoom in"
-              >
-                +
-              </button>
-              <span className="builder-toolbar-sep" aria-hidden="true" />
-              <button type="button" className="builder-btn" onClick={fitToContent}>
-                Fit
-              </button>
-              <button type="button" className="builder-btn" onClick={resetView}>
-                Reset
-              </button>
-            </div>
-          </div>
+        <InspectorPanel
+          node={selectedNode}
+          def={selectedDef}
+          incoming={incoming}
+          outgoing={outgoing}
+          nodeCount={nodes.length}
+          edgeCount={edges.length}
+          onLabelChange={updateSelectedLabel}
+          onSelectNode={setSelectedId}
+          onRemoveEdge={removeEdge}
+          onFocusNode={focusSelected}
+          onDuplicateNode={duplicateSelected}
+          onDeleteNode={() => {
+            if (selectedNode) removeNodeById(selectedNode.id)
+          }}
+        />
+      </div>
 
-          {connectingNode ? (
-            <div className="builder-connect-banner" role="status">
-              <span>
-                Connecting from <strong>{connectingNode.label}</strong> — click a target node.
-              </span>
-              <button type="button" onClick={() => setConnectingFrom(null)}>
-                Cancel
-              </button>
-            </div>
-          ) : null}
-
-          {nodes.length === 0 ? (
-            <div className="builder-canvas-empty">
-              <h3>Empty canvas</h3>
-              <p>Add components from the left sidebar to start building a pipeline.</p>
-            </div>
-          ) : null}
-
-          <p className="builder-hint">
-            Drag background to pan · Scroll to zoom · Drag nodes to move · Esc to deselect
-          </p>
-        </div>
-      </section>
-
-      <InspectorPanel
-        node={selectedNode}
-        def={selectedDef}
-        incoming={incoming}
-        outgoing={outgoing}
-        nodeCount={nodes.length}
-        edgeCount={edges.length}
-        onLabelChange={updateSelectedLabel}
-        onSelectNode={setSelectedId}
-        onRemoveEdge={removeEdge}
-        onFocusNode={focusSelected}
-        onDuplicateNode={duplicateSelected}
-        onDeleteNode={() => {
-          if (selectedNode) removeNodeById(selectedNode.id)
-        }}
+      <BuilderTemplates
+        templates={builderTemplates}
+        activeId={activeTemplateId}
+        onSelect={loadTemplate}
       />
-    </div>
+    </>
   )
 }

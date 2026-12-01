@@ -38,6 +38,21 @@ test('builder adds a component and inspects it', async ({ page }) => {
   await expect(page.getByTestId('builder-inspector')).toContainText('Context mixer')
 })
 
+test('builder loads a winner template', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Builder' }).click()
+
+  await expect(page.getByTestId('builder-templates')).toBeVisible()
+  await page.getByTestId('builder-template-winner-fx2-cmix-t').click()
+
+  await expect(page.getByTestId('builder-node-count')).toContainText('Winner #1')
+  await expect(page.getByTestId('builder-node-count')).toContainText('10 nodes')
+  await expect(page.getByTestId('builder-template-winner-fx2-cmix-t')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+})
+
 test('scenario presets update the verdict', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Scenarios' }).click()
