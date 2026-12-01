@@ -65,6 +65,21 @@ test('builder loads a winner template', async ({ page }) => {
   )
 })
 
+test('builder opens the winner research dossier', async ({ page }) => {
+  await page.goto('/builder')
+
+  await page.getByRole('button', { name: 'Expand winner research sidebar' }).click()
+  await page.getByTestId('builder-template-winner-cmix-lex').click()
+
+  const research = page.getByTestId('builder-research')
+  await expect(research.getByRole('heading', { name: 'cmix-lex' })).toBeVisible()
+  await expect(research).toContainText('Why it won')
+  await expect(research).toContainText('Evidence & exact passages')
+  await expect(research).toContainText('payload_lex')
+  await expect(research.getByRole('link', { name: /blahem\/cmix-lex/ })).toBeVisible()
+  await expect(research.getByRole('link', { name: /Hutter Prize record table/ })).toBeVisible()
+})
+
 test('scenario presets update the verdict', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Scenarios' }).click()
