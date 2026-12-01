@@ -3,17 +3,19 @@ import RoadmapView from './components/RoadmapView'
 import DataView from './components/DataView'
 import PipelineView from './components/PipelineView'
 import ScenarioView from './components/ScenarioView'
+import BuilderView from './components/BuilderView'
 import ThemeSelect from './components/ThemeSelect'
 import { hutterData } from './data/hutterPrize'
 import { formatNumber } from './lib/format'
 
-type Tab = 'roadmap' | 'data' | 'pipeline' | 'scenarios'
+type Tab = 'roadmap' | 'data' | 'pipeline' | 'scenarios' | 'builder'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'roadmap', label: 'Roadmap' },
   { id: 'data', label: 'Data & Records' },
   { id: 'pipeline', label: 'Pipeline' },
   { id: 'scenarios', label: 'Scenarios' },
+  { id: 'builder', label: 'Builder' },
 ]
 
 export default function App() {
@@ -61,6 +63,7 @@ export default function App() {
         {tab === 'data' && <DataView />}
         {tab === 'pipeline' && <PipelineView />}
         {tab === 'scenarios' && <ScenarioView />}
+        {tab === 'builder' && <BuilderView />}
       </main>
 
       <footer className="app-footer">

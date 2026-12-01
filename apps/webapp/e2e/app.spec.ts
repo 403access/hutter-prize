@@ -18,6 +18,24 @@ test('renders the app and navigates across tabs', async ({ page }) => {
   await page.getByRole('button', { name: 'Pipeline' }).click()
   await expect(page.locator('[data-testid="stage-mix"]')).toBeVisible()
   await expect(page.locator('.recharts-surface').first()).toBeVisible()
+
+  await page.getByRole('button', { name: 'Builder' }).click()
+  await expect(page.getByTestId('builder-canvas')).toBeVisible()
+  await expect(page.getByTestId('builder-node-mix')).toBeVisible()
+})
+
+test('builder adds a component and inspects it', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Builder' }).click()
+  await page.getByRole('button', { name: 'Fit' }).click()
+
+  await page.getByRole('button', { name: 'Add LZ match model' }).click()
+  await expect(page.getByTestId('builder-inspector')).toContainText('LZ match model')
+  await expect(page.getByTestId('builder-inspector')).toContainText('hp-model::match')
+  await expect(page.getByTestId('builder-node-count')).toContainText('8 nodes')
+
+  await page.getByTestId('builder-node-mix').click()
+  await expect(page.getByTestId('builder-inspector')).toContainText('Context mixer')
 })
 
 test('scenario presets update the verdict', async ({ page }) => {
