@@ -64,15 +64,16 @@ for the task-by-task map and verification commands.
 
 ### Current enwik9 result
 
-Raw mode, 20-bit model, full 1 GB round-trip:
+Raw mode, full 1 GB round-trip:
 
 | Variant | Archive | bpc |
 | --- | ---: | ---: |
-| Baseline context mixer | 322,799,775 B | 2.582 |
-| + match model + SSE/APM | **246,972,083 B** | **1.976** |
+| Baseline context mixer (bits 20) | 322,799,775 B | 2.582 |
+| + match model + SSE/APM (bits 20) | 246,972,083 B | 1.976 |
+| + higher-order contexts + tuning (bits 24) | **200,669,514 B** | **1.605** |
 
-The match + SSE version is 23.5% smaller than the baseline, but still about
-2.46× the 100,424,672-byte record. See
+The tuned version is 37.8% smaller than the baseline, but still about
+2.00× the 100,424,672-byte record. See
 [`docs/benchmarks/enwik9.md`](docs/benchmarks/enwik9.md) for timings and RSS.
 
 ## Quick start

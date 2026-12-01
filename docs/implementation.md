@@ -63,8 +63,8 @@ npm run build:native
 
 ```bash
 bash scripts/fetch-corpus.sh 9         # downloads enwik9 into data/corpus
-bash scripts/bench.sh data/corpus/enwik9 --max-bytes 10000000 --bits 20 --repeats 1
-bash scripts/bench.sh data/corpus/enwik9 --bits 20 --repeats 1
+bash scripts/bench.sh data/corpus/enwik9 --max-bytes 10000000 --bits 24 --repeats 1
+bash scripts/bench.sh data/corpus/enwik9 --bits 24 --repeats 1
 ```
 
 The fetch script prints the SHA-256 of each corpus; set `REF=<digest>` to make a
@@ -76,19 +76,24 @@ mismatch fatal. Current enwik9 measurements are in
 - **Match model** — verified 6-byte context lookups with a coarse match-length
   state; the mixer learns separate weights per match state.
 - **SSE/APM** — interpolated secondary probability estimation keyed by the bit
-  prefix and previous byte.
+  prefix and previous byte, with a second stage keyed by match state and the
+  previous byte.
+- **Higher-order contexts** — order-5/6/7 plus a sparse skip-byte context.
+- **Faster adaptation** — context-table learning rate changed from shift 5 to
+  shift 2.
 
-On the full enwik9 corpus the 20-bit raw model improves from **2.582 bpc**
-(322,799,775 bytes) to **1.976 bpc** (246,972,083 bytes), a 23.5% reduction with
-a byte-exact 1 GB round-trip. Peak RSS was 3.52 GB and the decode took 423 s.
-See [`docs/benchmarks/enwik9.md`](benchmarks/enwik9.md).
+On the full enwik9 corpus the tuned bits-24 raw model improves from **2.582 bpc**
+(322,799,775 bytes) to **1.605 bpc** (200,669,514 bytes), a 37.8% reduction with
+a byte-exact 1 GB round-trip. Peak RSS was 2.12 GB; compress and decompress took
+2,427.5 s and 2,566.5 s. See
+[`docs/benchmarks/enwik9.md`](benchmarks/enwik9.md).
 
 ## Known limitations
 
 - The full `enwik9` run is executed manually outside CI because it is slow; the
   CI telemetry runs a small structured sample plus the decoder-binary gate.
-- The current model is far from the 0.803 bpc record. These are development
-  measurements, not a contest submission.
+- The current model is at 1.605 bpc, about 2.00× the 100,424,672-byte record.
+  These are development measurements, not a contest submission.
 - The adaptive coder is a range coder; the rANS implementation is a static stack
   codec used for block experiments. Both are deterministic and tested.
 - The graph prior is used only when the extracted graph is small enough to be
