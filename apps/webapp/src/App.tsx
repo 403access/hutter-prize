@@ -67,10 +67,7 @@ export default function App() {
       </main>
 
       <footer className="app-footer">
-        <span>
-          Data: prize.hutter1.net (read 2026-11-30) · Scenario metrics are illustrative
-          estimates, not measured results.
-        </span>
+        <span>Data: prize.hutter1.net (read 2026-11-30)</span>
       </footer>
     </div>
   )

@@ -134,8 +134,8 @@ export default function ScenarioView() {
                 .join(' and ')}
         </p>
         <p className="muted" style={{ fontSize: '0.74rem' }}>
-          Estimates are anchored to the official 0.803 bpc record and are illustrative — not
-          measured results.
+          Scenario metrics are illustrative estimates, not measured results. They are anchored to
+          the official 0.803 bpc record.
         </p>
       </aside>
     </div>
