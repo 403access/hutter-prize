@@ -184,6 +184,10 @@ export default function DataView() {
           </table>
         </div>
       </div>
+
+      <p className="muted" style={{ fontSize: '0.76rem', margin: 0 }}>
+        Data: prize.hutter1.net (read 2026-11-30)
+      </p>
     </div>
   )
 }

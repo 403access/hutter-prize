@@ -65,10 +65,6 @@ export default function App() {
         {tab === 'scenarios' && <ScenarioView />}
         {tab === 'builder' && <BuilderView />}
       </main>
-
-      <footer className="app-footer">
-        <span>Data: prize.hutter1.net (read 2026-11-30)</span>
-      </footer>
     </div>
   )
 }
