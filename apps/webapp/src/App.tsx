@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import RoadmapView from './components/RoadmapView'
 import DataView from './components/DataView'
 import PipelineView from './components/PipelineView'
@@ -8,19 +8,69 @@ import ThemeSelect from './components/ThemeSelect'
 import { hutterData } from './data/hutterPrize'
 import { formatNumber } from './lib/format'
 
-type Tab = 'roadmap' | 'data' | 'pipeline' | 'scenarios' | 'builder'
+type Tab = 'roadmap' | 'data' | 'pipeline' | 'scenarios'
+type Route = 'explorer' | 'builder'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'roadmap', label: 'Roadmap' },
   { id: 'data', label: 'Data & Records' },
   { id: 'pipeline', label: 'Pipeline' },
   { id: 'scenarios', label: 'Scenarios' },
-  { id: 'builder', label: 'Builder' },
 ]
 
+function routeFromPath(pathname = window.location.pathname): Route {
+  const segment = decodeURIComponent(pathname).replace(/\/+$/, '').split('/').pop()
+  return segment === 'builder' ? 'builder' : 'explorer'
+}
+
+/** App root, preserving sub-path deployments such as /app/. */
+function basePath(): string {
+  const path = window.location.pathname
+  const trimmed = path.replace(/\/+$/, '')
+  if (trimmed.endsWith('/builder')) {
+    return `${trimmed.slice(0, -'/builder'.length)}/`
+  }
+  if (path.endsWith('/')) return path
+  if (path.endsWith('/index.html')) return path.slice(0, -'index.html'.length)
+  return `${path}/`
+}
+
+function builderPath(): string {
+  return `${basePath()}builder`
+}
+
 export default function App() {
+  const [route, setRoute] = useState<Route>(() => routeFromPath())
   const [tab, setTab] = useState<Tab>('data')
   const record = hutterData.currentRecord
+
+  useEffect(() => {
+    const handlePopState = () => setRoute(routeFromPath())
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  useEffect(() => {
+    document.title =
+      route === 'builder' ? 'Hutter Prize — Builder' : 'Hutter Prize — Pipeline Explorer'
+  }, [route])
+
+  const openBuilder = () => {
+    window.history.pushState({}, '', builderPath())
+    setRoute('builder')
+  }
+
+  const selectTab = (nextTab: Tab) => {
+    setTab(nextTab)
+  }
+
+  if (route === 'builder') {
+    return (
+      <div className="builder-standalone" data-testid="builder-standalone">
+        <BuilderView />
+      </div>
+    )
+  }
 
   return (
     <div className="app">
@@ -50,12 +100,15 @@ export default function App() {
           <button
             key={t.id}
             className={`tab ${tab === t.id ? 'active' : ''}`}
-            onClick={() => setTab(t.id)}
+            onClick={() => selectTab(t.id)}
             aria-pressed={tab === t.id}
           >
             {t.label}
           </button>
         ))}
+        <button className="tab tab-builder" onClick={openBuilder}>
+          Builder
+        </button>
       </nav>
 
       <main className="app-main">
@@ -63,7 +116,6 @@ export default function App() {
         {tab === 'data' && <DataView />}
         {tab === 'pipeline' && <PipelineView />}
         {tab === 'scenarios' && <ScenarioView />}
-        {tab === 'builder' && <BuilderView />}
       </main>
     </div>
   )

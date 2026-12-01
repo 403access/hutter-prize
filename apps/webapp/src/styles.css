@@ -1117,6 +1117,15 @@ tr.current {
   min-height: 0;
 }
 
+/* Standalone /builder route: no explorer chrome, just the builder. */
+.builder-standalone {
+  padding: clamp(12px, 1.6vw, 20px);
+}
+
+.builder-standalone .builder-view {
+  height: clamp(500px, calc(100dvh - 250px), 1000px);
+}
+
 .builder-panel {
   display: flex;
   flex-direction: column;
@@ -2398,6 +2407,10 @@ tr.current {
 
   .builder-view {
     grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+    height: auto;
+  }
+
+  .builder-standalone .builder-view {
     height: auto;
   }
 

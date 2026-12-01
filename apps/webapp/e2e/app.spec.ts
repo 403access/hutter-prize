@@ -20,8 +20,20 @@ test('renders the app and navigates across tabs', async ({ page }) => {
   await expect(page.locator('.recharts-surface').first()).toBeVisible()
 
   await page.getByRole('button', { name: 'Builder' }).click()
+  await expect(page).toHaveURL(/\/builder$/)
   await expect(page.getByTestId('builder-canvas')).toBeVisible()
   await expect(page.getByTestId('builder-node-mix')).toBeVisible()
+})
+
+test('builder is served at /builder without the explorer shell', async ({ page }) => {
+  await page.goto('/builder')
+  await expect(page.getByTestId('builder-view')).toBeVisible()
+  await expect(page.getByTestId('builder-templates')).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Primary' })).toHaveCount(0)
+  await expect(
+    page.getByRole('heading', { name: 'Hutter Prize — Pipeline Explorer' }),
+  ).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Data & Records' })).toHaveCount(0)
 })
 
 test('builder adds a component and inspects it', async ({ page }) => {
