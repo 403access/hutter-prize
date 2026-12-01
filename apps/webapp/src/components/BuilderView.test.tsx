@@ -113,6 +113,71 @@ describe('BuilderView', () => {
     )
   })
 
+  it('opened research sidebar starts empty on the custom template', async () => {
+    const user = userEvent.setup()
+    render(<BuilderView />)
+
+    const expand = screen.queryByRole('button', {
+      name: 'Expand winner research sidebar',
+    })
+    if (expand) await user.click(expand)
+
+    const research = within(screen.getByTestId('builder-research'))
+    expect(research.getByText('Select a winning build')).toBeInTheDocument()
+    expect(research.queryByText('Evidence & exact passages')).not.toBeInTheDocument()
+  })
+
+  it('loads the winner dossier together with the selected template', async () => {
+    const user = userEvent.setup()
+    render(<BuilderView />)
+
+    const expand = screen.queryByRole('button', {
+      name: 'Expand winner research sidebar',
+    })
+    if (expand) await user.click(expand)
+
+    await user.click(screen.getByTestId('builder-template-winner-cmix-lex'))
+
+    const research = within(screen.getByTestId('builder-research'))
+    expect(research.getByRole('heading', { name: 'cmix-lex' })).toBeInTheDocument()
+    expect(research.getByText('104.59 MB')).toBeInTheDocument()
+    expect(research.getByText('0.877')).toBeInTheDocument()
+    expect(research.getByText(/structured line-oriented PHDA9 metadata/)).toBeInTheDocument()
+    expect(research.getByText('Evidence & exact passages')).toBeInTheDocument()
+    expect(research.getByText('Links & artefacts')).toBeInTheDocument()
+    expect(research.getByText('Read the source')).toBeInTheDocument()
+    expect(research.getAllByRole('link').length).toBeGreaterThan(15)
+
+    const source = research.getByRole('link', { name: /blahem\/cmix-lex/ })
+    expect(source).toHaveAttribute('href', 'https://github.com/blahem/cmix-lex')
+    expect(source).toHaveAttribute('target', '_blank')
+    expect(source).toHaveAttribute('rel', 'noreferrer noopener')
+  })
+
+  it('collapses and expands the research sidebar', async () => {
+    const user = userEvent.setup()
+    render(<BuilderView />)
+
+    const expand = screen.queryByRole('button', {
+      name: 'Expand winner research sidebar',
+    })
+    if (expand) await user.click(expand)
+
+    await user.click(
+      screen.getByRole('button', { name: 'Collapse winner research sidebar' }),
+    )
+    expect(
+      screen.getByRole('button', { name: 'Expand winner research sidebar' }),
+    ).toBeInTheDocument()
+
+    await user.click(
+      screen.getByRole('button', { name: 'Expand winner research sidebar' }),
+    )
+    expect(
+      screen.getByRole('button', { name: 'Collapse winner research sidebar' }),
+    ).toBeInTheDocument()
+  })
+
   it('zooms the canvas from the toolbar', async () => {
     const user = userEvent.setup()
     render(<BuilderView />)
